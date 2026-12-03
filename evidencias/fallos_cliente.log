@@ -2,3 +2,5 @@
 2026-12-02 19:08:44,495 ERROR Servicio no disponible en http://localhost:8999: ConnectionError
 2026-12-03 12:23:09,064 ERROR El servicio http://localhost:8080 no respondió en 30 s
 2026-12-03 12:31:48,020 ERROR Servicio no disponible en http://localhost:8999: ConnectionError
+2026-12-03 14:48:48,008 ERROR Servicio no disponible en http://127.0.0.1:8999: ConnectionError
+2026-12-03 14:49:42,865 ERROR Servicio no disponible en http://127.0.0.1:8999: ConnectionError

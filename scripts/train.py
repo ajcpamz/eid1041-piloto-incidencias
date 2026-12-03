@@ -22,7 +22,6 @@ from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
-from piloto import __version__  # noqa: E402
 from piloto.limpieza import limpiar  # noqa: E402
 from piloto.preparacion import CAT, ENTRADA, NUM, crear_pipeline  # noqa: E402
 
@@ -30,6 +29,10 @@ warnings.filterwarnings("ignore", category=UserWarning)
 SEMILLA = 42
 UMBRAL = 0.40          # elegido por costo en validación (semana 9, fase 6)
 C_FN, C_INT = 120.0, 18.0
+# Versión del MODELO, independiente de la del servicio. Solo cambia si cambian los datos, las variables, los
+# hiperparámetros o el umbral, con la solicitud de cambio aprobada por la jefatura de logística (ver README).
+# Antes estaba atada a la versión del servicio y el archivo cambiaba de huella sin que cambiara el modelo.
+VERSION_MODELO = "1.0.0"
 DATOS, MODELO = RAIZ / "datos", RAIZ / "modelo"
 
 
@@ -80,12 +83,12 @@ def main():
     MODELO.mkdir(exist_ok=True)
     ruta_bin = MODELO / "modelo_incidencias.bin"
     with open(ruta_bin, "wb") as f:
-        pickle.dump({"pipeline": final, "umbral": UMBRAL, "version": __version__}, f)
+        pickle.dump({"pipeline": final, "umbral": UMBRAL, "version": VERSION_MODELO}, f)
     huella = hashlib.sha256(ruta_bin.read_bytes()).hexdigest()
 
     rango_prov = datos.groupby("provincia").distancia_km.agg(["min", "max"]).round(0)
     meta = {
-        "version_modelo": __version__,
+        "version_modelo": VERSION_MODELO,
         "modelo": "Regresión logística (C = 0.03, class_weight balanced) con día de la semana",
         "umbral": UMBRAL,
         "sha256": huella,

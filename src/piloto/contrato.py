@@ -9,7 +9,7 @@ Dos niveles de regla, tomados de los controles C-04, C-05 y C-06 de la semana 10
 """
 import unicodedata
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -21,6 +21,12 @@ PRIORIDADES = ["Estándar", "Urgente"]
 UNIDADES_MAX = 200
 DISTANCIA_MAX = 700
 HOLGURA_DISTANCIA = 0.30   # margen sobre el rango histórico de la provincia antes de avisar
+# Reglas de lote (versión 1.2, hallazgos de la auditoría final)
+RECHAZO_MAX_LOTE = 0.10    # más de 10 % de despachos rechazados: no se publica la lista (K-16)
+REVISION_MAX_LOTE = 0.20   # más de 20 % en revisión manual: posible cambio de códigos en el origen
+DERIVA_DISTANCIA = (0.75, 1.33)   # mediana de distancia / mediana histórica de la provincia fuera de este rango
+NULOS_MAX_LOTE = 0.10      # más de 10 % de distancias nulas: aviso al ingeniero de datos
+MIN_LOTE_AVISOS = 10       # los avisos de conjunto solo se calculan con 10 despachos o más
 
 
 def clave(texto: str) -> str:
@@ -86,20 +92,38 @@ class Prediccion(BaseModel):
 
 
 class Respuesta(BaseModel):
-    id_prediccion: str = Field(description="Identificador del caso; se usa para registrar la decisión humana")
+    id_prediccion: str | None = Field(description="Identificador del caso; se usa para registrar la decisión humana")
     id_despacho: str | None
-    estado: Literal["puntuado", "puntuado_con_alertas", "revision_manual"]
+    estado: Literal["puntuado", "puntuado_con_alertas", "revision_manual", "rechazado"]
     prediccion: Prediccion | None
     recomendacion: str
     requiere_decision: bool = Field(description="Riesgo alto o revisión manual: la jefatura debe registrar su decisión")
     alertas: list[str]
     version_modelo: str
     fecha_hora: datetime
+    errores: list[dict] | None = Field(None, description="Solo si el despacho se rechazó por el contrato")
 
 
 class Lote(BaseModel):
+    """Lista diaria. Cada despacho se valida por separado (versión 1.2): uno malo no bloquea a los demás,
+    salvo que los rechazados pasen de 10 %, que indica un cambio de esquema y detiene la lista."""
     model_config = ConfigDict(extra="forbid")
-    despachos: list[Despacho] = Field(min_length=1, max_length=500)
+    despachos: list[dict[str, Any]] = Field(min_length=1, max_length=500)
+
+
+class ResumenLote(BaseModel):
+    recibidos: int
+    puntuados: int
+    revision_manual: int
+    rechazados: int
+    riesgo_alto: int
+    avisos: list[str]
+    publicar_lista: bool = Field(description="Falso si algún aviso indica un problema del lote completo")
+
+
+class RespuestaLote(BaseModel):
+    resumen: ResumenLote
+    resultados: list[Respuesta]
 
 
 class Decision(BaseModel):

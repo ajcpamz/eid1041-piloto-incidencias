@@ -5,6 +5,7 @@ import hmac
 import json
 import logging
 import pickle
+import statistics
 import threading
 import uuid
 from datetime import datetime
@@ -12,8 +13,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import preparacion  # noqa: F401  (pickle necesita la clase PrepararDespacho)
-from .contrato import (DISTANCIA_MAX, HOLGURA_DISTANCIA, PROVINCIAS, PRODUCTOS, UNIDADES_MAX, Decision, Despacho,
-                       Prediccion, Respuesta)
+from .contrato import (MIN_LOTE_AVISOS, DERIVA_DISTANCIA, DISTANCIA_MAX, HOLGURA_DISTANCIA, NULOS_MAX_LOTE, PROVINCIAS, PRODUCTOS,
+                       REVISION_MAX_LOTE, UNIDADES_MAX, Decision, Despacho, Prediccion, Respuesta)
 from .preparacion import a_dataframe
 from .registros import Registro
 
@@ -166,6 +167,37 @@ class ServicioModelo:
             with self._candado:
                 self._indexar(fila_reg)
         return respuestas
+
+    # ---------- avisos del lote completo (versión 1.2) ----------
+    def avisos_lote(self, despachos: list[Despacho], respuestas: list[Respuesta]) -> tuple[list[str], bool]:
+        """Señales que una fila sola no muestra: cambio de códigos, de unidad o datos faltantes en masa.
+        Devuelve los avisos y si la lista se puede publicar."""
+        avisos, bloquea, n = [], False, len(respuestas)
+        if not n:
+            return avisos, True
+        rev = sum(r.estado == "revision_manual" for r in respuestas)
+        # Los avisos de conjunto se calculan con 10 despachos o más: en un lote de 3, un caso ya es 33 %
+        if n >= MIN_LOTE_AVISOS and rev / n > REVISION_MAX_LOTE:
+            bloquea = True
+            avisos.append(f"{rev} de {n} despachos tienen una provincia fuera de las 8 con historia: posible cambio de "
+                          "códigos en el sistema de origen. No publicar la lista hasta revisarlo con el ingeniero de datos.")
+        medianas = self.pipeline.named_steps["preparar"].mediana_prov_
+        razones = [d.distancia_km / medianas[d.provincia] for d in despachos
+                   if d.distancia_km and d.provincia in medianas.index and medianas[d.provincia] > 0]
+        if len(razones) >= MIN_LOTE_AVISOS:
+            r = statistics.median(razones)
+            if not DERIVA_DISTANCIA[0] <= r <= DERIVA_DISTANCIA[1]:
+                bloquea = True
+                avisos.append(f"La distancia del lote es {r:.0%} de la mediana histórica de cada provincia: posible cambio "
+                              "de unidad o de origen del dato. No decidir con esta lista hasta verificarlo.")
+        nulos = sum(d.distancia_km is None for d in despachos)
+        if n >= MIN_LOTE_AVISOS and nulos / n > NULOS_MAX_LOTE:
+            avisos.append(f"{nulos} de {n} despachos sin distancia (más de 10 %): se imputaron con la mediana de la "
+                          "provincia. Avisar al ingeniero de datos si se repite.")
+        if avisos:
+            self.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "aviso_lote", "despachos": n,
+                                 "publicar_lista": not bloquea, "avisos": avisos})
+        return avisos, not bloquea
 
     # ---------- decisión humana (K-17) ----------
     def decidir(self, entrada: Decision, usuario: str) -> dict:

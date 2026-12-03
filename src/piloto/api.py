@@ -17,10 +17,11 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.security import APIKeyHeader
+from pydantic import ValidationError
 
 from . import __version__
 from .acceso import MATRIZ, Claves, Usuario
-from .contrato import Decision, Despacho, Lote, Respuesta
+from .contrato import RECHAZO_MAX_LOTE, Decision, Despacho, Lote, Respuesta, RespuestaLote
 from .modelo import ZONA, DecisionInvalida, ModeloNoDisponible, ServicioModelo
 from .registros import verificar
 
@@ -53,6 +54,13 @@ MENSAJES = {
     "value_error": "Valor inválido",
 }
 CABECERA = APIKeyHeader(name="X-API-Key", auto_error=False, description="Clave de API personal (control K-01)")
+
+
+def formatear(errores: list[dict], prefijo: str = "") -> list[dict]:
+    return [{"campo": prefijo + ".".join(str(p) for p in e["loc"] if p != "body"),
+             "error": MENSAJES.get(e["type"], e["msg"]), "tipo": e["type"],
+             "valor_recibido": e.get("input") if e["type"] not in ("missing", "value_error") else None}
+            for e in errores]
 
 
 def leer_clave_seudonimo() -> str | None:
@@ -122,10 +130,7 @@ def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None,
 
     @app.exception_handler(RequestValidationError)
     async def rechazo(request: Request, exc: RequestValidationError):
-        errores = [{"campo": ".".join(str(p) for p in e["loc"] if p != "body"),
-                    "error": MENSAJES.get(e["type"], e["msg"]), "tipo": e["type"],
-                    "valor_recibido": e.get("input") if e["type"] not in ("missing", "value_error") else None}
-                   for e in exc.errors()]
+        errores = formatear(exc.errors())
         servicio.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "rechazo_validacion",
                                  "ruta": request.url.path, "errores": errores})
         log.warning("422 en %s: %s", request.url.path, [(e["campo"], e["tipo"]) for e in errores])
@@ -162,13 +167,59 @@ def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None,
         except ModeloNoDisponible as e:
             return no_disponible("/predecir", str(e))
 
-    @app.post("/predecir/lote", response_model=list[Respuesta], tags=["predicción"])
+    @app.post("/predecir/lote", response_model=RespuestaLote, tags=["predicción"],
+              responses={422: {"description": "Más de 10 % de despachos rechazados: no se publica la lista"}})
     def predecir_lote(lote: Lote, u: Usuario = Depends(requiere("predecir"))):
-        """Lista diaria de despachos (hasta 500): una respuesta por despacho, en el mismo orden."""
+        """Lista diaria de despachos (hasta 500): una respuesta por despacho, en el mismo orden, y un resumen.
+
+        Cada despacho se valida por separado: los que no cumplen el contrato salen con estado `rechazado` y los
+        demás se puntúan. Si los rechazados pasan de 10 %, se rechaza el lote entero (posible cambio de esquema)."""
+        validos, rechazos = [], {}
+        for i, crudo in enumerate(lote.despachos):
+            try:
+                validos.append((i, Despacho.model_validate(crudo)))
+            except ValidationError as e:
+                rechazos[i] = formatear(e.errors(), f"despachos.{i}.")
+        n = len(lote.despachos)
+        if rechazos:
+            todos = [x for errs in rechazos.values() for x in errs]
+            servicio.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "rechazo_validacion",
+                                     "ruta": "/predecir/lote", "despachos": n, "rechazados": len(rechazos),
+                                     "errores": todos})
+            log.warning("Lote: %d de %d despachos rechazados", len(rechazos), n)
+            if len(rechazos) / n > RECHAZO_MAX_LOTE:
+                servicio.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "lote_rechazado",
+                                         "despachos": n, "rechazados": len(rechazos)})
+                return JSONResponse(status_code=422, content={
+                    "estado": "lote_rechazado",
+                    "detalle": f"{len(rechazos)} de {n} despachos no cumplen el contrato (más de "
+                               f"{RECHAZO_MAX_LOTE:.0%}): posible cambio de esquema en el origen. No se publica la lista "
+                               "(K-16); avisar al ingeniero de datos.",
+                    "errores": todos})
         try:
-            return servicio.evaluar(lote.despachos, u.usuario)
+            evaluados = servicio.evaluar([d for _, d in validos], u.usuario) if validos else []
         except ModeloNoDisponible as e:
             return no_disponible("/predecir/lote", str(e))
+        avisos, publicar = servicio.avisos_lote([d for _, d in validos], evaluados)
+        por_indice = dict(zip([i for i, _ in validos], evaluados))
+        ahora = datetime.now(ZONA)
+        resultados = []
+        for i, crudo in enumerate(lote.despachos):
+            if i in por_indice:
+                resultados.append(por_indice[i])
+            else:
+                idd = crudo.get("id_despacho") if isinstance(crudo.get("id_despacho"), str) else None
+                resultados.append(Respuesta(
+                    id_prediccion=None, id_despacho=idd, estado="rechazado", prediccion=None,
+                    recomendacion="No cumple el contrato de datos: revisar a mano y corregir en el origen.",
+                    requiere_decision=False, alertas=[], errores=rechazos[i],
+                    version_modelo=servicio.meta["version_modelo"], fecha_hora=ahora))
+        resumen = {"recibidos": n, "puntuados": sum(r.prediccion is not None for r in evaluados),
+                   "revision_manual": sum(r.estado == "revision_manual" for r in evaluados),
+                   "rechazados": len(rechazos),
+                   "riesgo_alto": sum(bool(r.prediccion and r.prediccion.riesgo == "alto") for r in evaluados),
+                   "avisos": avisos, "publicar_lista": publicar}
+        return {"resumen": resumen, "resultados": resultados}
 
     @app.post("/decisiones", status_code=201, tags=["decisión humana"],
               responses={404: {"description": "No existe la predicción"}, 409: {"description": "Ya decidido"}})

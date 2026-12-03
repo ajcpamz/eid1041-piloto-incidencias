@@ -1,8 +1,8 @@
 """Cliente de pruebas con requests: corre las pruebas obligatorias contra un servicio en marcha y guarda la evidencia.
 
 Uso:
-  uv run python scripts/probar_api.py --url http://localhost:8000 --etiqueta local
-  uv run python scripts/probar_api.py --url http://localhost:8080 --etiqueta docker
+  uv run python scripts/probar_api.py --url http://127.0.0.1:8000 --etiqueta local
+  uv run python scripts/probar_api.py --url http://127.0.0.1:8080 --etiqueta docker
 Genera evidencias/pruebas_<etiqueta>.md (tabla y respuestas) y evidencias/fallos_cliente.log.
 Versión 1.1: usa las claves de secretos/claves_para_entregar.json (scripts/crear_claves.py) y prueba además
 la matriz de accesos, la decisión humana y la verificación de los registros.
@@ -67,7 +67,7 @@ CASOS = [
     ("Fuera de rango", "Llega dias_entrega (dato posterior)", "post", "/predecir", con(dias_entrega=3), 422,
      lambda j: j["errores"][0]["tipo"] == "extra_forbidden"),
     ("Lote diario", "Tres despachos en una llamada", "post", "/predecir/lote",
-     {"despachos": [VALIDO, BAJO, con(provincia="Darién")]}, 200, lambda j: len(j) == 3),
+     {"despachos": [VALIDO, BAJO, con(provincia="Darién")]}, 200, lambda j: len(j["resultados"]) == 3),
 ]
 
 
@@ -111,10 +111,10 @@ def esperar(url, segundos=30):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://localhost:8000")
+    ap.add_argument("--url", default="http://127.0.0.1:8000")
     ap.add_argument("--etiqueta", default="local")
     ap.add_argument("--claves", default=str(RAIZ / "secretos" / "claves_para_entregar.json"))
-    ap.add_argument("--url-caida", default="http://localhost:8999", help="Dirección sin servicio para la prueba de caída")
+    ap.add_argument("--url-caida", default="http://127.0.0.1:8999", help="Dirección sin servicio para la prueba de caída")
     a = ap.parse_args()
     url = a.url.rstrip("/")
     if not esperar(url):

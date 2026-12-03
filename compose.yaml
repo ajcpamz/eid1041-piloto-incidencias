@@ -1,4 +1,4 @@
-# Despliegue del piloto en el equipo interno (versión 1.1, controles de la semana 12).
+# Despliegue del piloto en el equipo interno (versión 1.2: controles de la semana 12 y correcciones de la auditoría final).
 #   uv run python scripts/crear_claves.py     (una sola vez: crea secretos/)
 #   docker compose up -d --build
 # - El puerto se publica solo en 127.0.0.1: el servicio no queda expuesto a la red (K-02). En la red interna
@@ -8,7 +8,7 @@
 services:
   piloto:
     build: .
-    image: piloto-incidencias:1.1
+    image: piloto-incidencias:1.2
     container_name: piloto-incidencias
     ports:
       - "127.0.0.1:8080:8080"

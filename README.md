@@ -1,6 +1,6 @@
 # Piloto de predicción de incidencias de entrega
 
-Comercializadora Istmeña, S. A. | EID1041 Gestión de Grandes Volúmenes de Datos, grupo BD-6-1 | Talleres de las semanas 11 y 12
+Comercializadora Istmeña, S. A. | EID1041 Gestión de Grandes Volúmenes de Datos, grupo BD-6-1 | Semanas 11 y 12 y proyecto final
 Elaborado por: Abel Castillo
 
 Este repositorio convierte el modelo de la semana 9 en un servicio. El servicio recibe los datos de un despacho planificado,
@@ -8,6 +8,31 @@ valida su estructura contra el contrato de datos, calcula la probabilidad de inc
 recomendación para la jefatura de logística. No es un modelo nuevo: es la misma regresión logística (C = 0.03, con día
 de la semana) y el mismo umbral 0.40 que se eligieron por costo en la semana 9 y que el plan de la semana 10 fijó como
 línea base.
+
+## Versión 1.2: correcciones de la auditoría del proyecto final
+
+La auditoría adversarial del proyecto final atacó la versión 1.1 con 13 escenarios y 5 fallaron. La versión 1.2
+(etiqueta `v1.2`) corrige esos cinco y un problema de reproducibilidad:
+
+| Hallazgo en la 1.1 | Corrección en la 1.2 | Prueba |
+|---|---|---|
+| Un solo despacho malo en el lote rechazaba la lista entera del día | Cada despacho se valida por separado: los malos salen `rechazado` con su motivo y los demás se puntúan. Si los rechazados pasan de 10 %, se rechaza el lote (posible cambio de esquema, K-16) | `test_un_despacho_malo_no_bloquea_el_lote`, `test_cambio_de_esquema_rechaza_el_lote` |
+| Distancias en millas pasaban sin aviso de conjunto | Resumen del lote con avisos: distancia mediana fuera de 75 % a 133 % de la histórica, más de 20 % de provincias desconocidas o más de 10 % de distancias nulas. Con los dos primeros, `publicar_lista` es falso | `test_distancia_en_millas_da_aviso_de_lote`, `test_codigos_de_provincia_dan_aviso_de_lote` |
+| El recall podía caer a cero sin que nadie se enterara | `scripts/monitoreo.py`: integridad de registros, tasa de marcados, rechazos, decisiones registradas y recall sobre incidencias cerradas; termina con código 2 si hay alertas | `test_monitoreo_alerta_caida_de_recall`, `test_monitoreo_alerta_registro_alterado` |
+| La regla de respaldo existía solo en el papel | `scripts/respaldo_manual.py` arma la lista del día sin el servicio (más de 200 km, o urgente al interior) | `test_respaldo_manual_reproduce_la_regla` |
+| Reentrenar cambiaba la huella del modelo aunque los coeficientes fueran idénticos (la versión del servicio iba dentro del archivo) | `train.py` usa su propia `VERSION_MODELO`; reentrenar da otra vez `0c5737cf…` | `test_modelo_guarda_su_propia_version` |
+| En Windows, `localhost` tardaba unos 2 s por solicitud (prueba IPv6 primero) | Instrucciones y cliente usan `127.0.0.1` | Bitácora de reproducción |
+
+`/predecir/lote` ahora devuelve `{"resumen": {...}, "resultados": [...]}` en lugar de una lista.
+
+### Cambio de umbral
+
+El umbral 0.40 está dentro del archivo del modelo y de `metadatos.json`, y la huella de ambos se verifica al arrancar. Un
+cambio solo lo aprueba la jefatura de logística, entre 0.30 y 0.50, con el análisis de costo en validación; fuera de ese
+rango decide la gerencia general (expediente de la semana 12). Debe quedar: la solicitud con el análisis, la revisión de
+otra persona, el acta de aprobación, el cambio de `UMBRAL` y `VERSION_MODELO` en `train.py`, el modelo reentrenado con su
+nueva huella y una etiqueta nueva en git. Si alguien cambia el archivo sin ese proceso, la huella no coincide y el
+servicio responde 503.
 
 ## Versión 1.1: controles de la semana 12
 
@@ -85,8 +110,10 @@ Despacho planificado ──> Contrato de datos (Pydantic) ──> Reglas de aler
 │   ├── predict.py                  Predicción por línea de comandos, sin levantar la API
 │   ├── probar_api.py               Cliente con requests que corre las pruebas obligatorias y guarda la evidencia
 │   ├── crear_claves.py             Genera los secretos en secretos/ (v1.1)
-│   └── copiar_registros.py         Copia diaria verificada de los registros (v1.1)
-├── tests/                          58 pruebas automáticas con pytest (test_api.py y test_controles.py)
+│   ├── copiar_registros.py         Copia diaria verificada de los registros (v1.1)
+│   ├── monitoreo.py                Indicadores y alertas del piloto (v1.2)
+│   └── respaldo_manual.py          Lista de respaldo sin el servicio (v1.2)
+├── tests/                          67 pruebas automáticas con pytest (test_api.py, test_controles.py y test_v12.py)
 ├── notebooks/03_Analisis_Modelos.ipynb   Notebook experimental de la semana 9 (origen de los scripts)
 ├── evidencias/                     Resultados de las pruebas y capturas de Swagger UI
 ├── Dockerfile                      Imagen optimizada (la que se usa)
@@ -127,7 +154,7 @@ git ni a la imagen. Si `seudonimo.key` ya existe no se reemplaza, para no perder
 uv run uvicorn piloto.api:app --app-dir src --port 8000
 ```
 
-Swagger UI en http://localhost:8000/docs (botón **Authorize** para poner la clave). Puntos de acceso:
+Swagger UI en http://127.0.0.1:8000/docs (botón **Authorize** para poner la clave). Puntos de acceso:
 
 | Método | Ruta | Uso |
 |---|---|---|
@@ -144,21 +171,21 @@ Swagger UI en http://localhost:8000/docs (botón **Authorize** para poner la cla
 Ejemplo:
 
 ```bash
-curl -X POST http://localhost:8000/predecir -H "X-API-Key: <clave>" -H "Content-Type: application/json" -d '{"id_despacho":"OP-0301","fecha_despacho":"2026-12-03","provincia":"Chiriquí","producto":"Arroz","unidades":95,"descuento_pct":10,"prioridad":"Urgente","distancia_km":440,"dias_comprometidos":1}'
+curl -X POST http://127.0.0.1:8000/predecir -H "X-API-Key: <clave>" -H "Content-Type: application/json" -d '{"id_despacho":"OP-0301","fecha_despacho":"2026-12-03","provincia":"Chiriquí","producto":"Arroz","unidades":95,"descuento_pct":10,"prioridad":"Urgente","distancia_km":440,"dias_comprometidos":1}'
 ```
 
 **4. Pruebas**
 
 ```bash
-uv run pytest                                                    # 58 pruebas automáticas
-uv run python scripts/probar_api.py --url http://localhost:8000 --etiqueta local
+uv run pytest                                                    # 67 pruebas automáticas
+uv run python scripts/probar_api.py --url http://127.0.0.1:8000 --etiqueta local
 ```
 
 **5. Docker**
 
 ```bash
 docker compose up -d --build
-uv run python scripts/probar_api.py --url http://localhost:8080 --etiqueta docker_v11
+uv run python scripts/probar_api.py --url http://127.0.0.1:8080 --etiqueta docker_v12
 ```
 
 `compose.yaml` publica el puerto solo en `127.0.0.1`, monta `secretos/` de solo lectura, guarda los registros en el
@@ -172,6 +199,13 @@ uv run python scripts/copiar_registros.py --origen registros_exportados --destin
 ```
 
 Si alguna cadena está rota no copia nada y termina con error, para que se atienda el incidente primero.
+
+**7. Monitoreo y respaldo**
+
+```bash
+uv run python scripts/monitoreo.py --registros registros_exportados --resultados cerrados.csv --desde 2026-12-01
+uv run python scripts/respaldo_manual.py lote_del_dia.json --salida lista_respaldo.csv   # si el servicio no responde
+```
 
 ## Contrato de datos
 

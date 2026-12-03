@@ -142,8 +142,9 @@ def test_lote_reproduce_prueba_semana9(cliente):
     lote = [{**{k: (None if pd.isna(v) else v) for k, v in fila[ENTRADA].items()}, "unidades": int(fila.unidades),
              "id_despacho": fila.id_transaccion} for _, fila in prueba.iterrows()]
     r = cliente.post("/predecir/lote", json={"despachos": lote})
-    assert r.status_code == 200 and len(r.json()) == 45
-    intervenir = [x["prediccion"]["intervenir"] for x in r.json()]
+    assert r.status_code == 200 and len(r.json()["resultados"]) == 45
+    assert r.json()["resumen"]["publicar_lista"] is True and r.json()["resumen"]["avisos"] == []
+    intervenir = [x["prediccion"]["intervenir"] for x in r.json()["resultados"]]
     y = prueba.incidencia.tolist()
     vp = sum(i and t for i, t in zip(intervenir, y)); fp = sum(i and not t for i, t in zip(intervenir, y))
     assert (vp, fp, sum(intervenir)) == (8, 18, 26)
