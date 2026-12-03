@@ -1,7 +1,11 @@
 """Servicio FastAPI del piloto: recibe despachos, valida el contrato, predice el riesgo y recomienda.
 
+Versión 1.1: controles de la semana 12 (clave de API por rol, seudónimo con HMAC, registros encadenados,
+decisión humana obligatoria y matriz de accesos).
+
 Ejecutar:  uv run uvicorn piloto.api:app --app-dir src --port 8000
-Documentación interactiva (Swagger UI): http://localhost:8000/docs
+Documentación interactiva (Swagger UI): http://localhost:8000/docs   Formulario de decisión: /formulario
+Secretos (fuera del código, ver README): CLAVES_API_ARCHIVO y SEUDONIMO_CLAVE o SEUDONIMO_CLAVE_ARCHIVO.
 """
 import logging
 import os
@@ -9,13 +13,16 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.security import APIKeyHeader
 
 from . import __version__
-from .contrato import Despacho, Lote, Respuesta
-from .modelo import ZONA, ModeloNoDisponible, ServicioModelo
+from .acceso import MATRIZ, Claves, Usuario
+from .contrato import Decision, Despacho, Lote, Respuesta
+from .modelo import ZONA, DecisionInvalida, ModeloNoDisponible, ServicioModelo
+from .registros import verificar
 
 RAIZ = Path(__file__).resolve().parents[2]
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -43,26 +50,67 @@ MENSAJES = {
     "too_short": "La lista no puede ir vacía",
     "too_long": "La lista supera el máximo de 500 despachos",
     "json_invalid": "El cuerpo no es un JSON válido",
+    "value_error": "Valor inválido",
 }
+CABECERA = APIKeyHeader(name="X-API-Key", auto_error=False, description="Clave de API personal (control K-01)")
 
 
-def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None) -> FastAPI:
+def leer_clave_seudonimo() -> str | None:
+    if os.getenv("SEUDONIMO_CLAVE"):
+        return os.environ["SEUDONIMO_CLAVE"]
+    ruta = Path(os.getenv("SEUDONIMO_CLAVE_ARCHIVO", RAIZ / "secretos" / "seudonimo.key"))
+    return ruta.read_text(encoding="utf-8").strip() if ruta.exists() else None
+
+
+def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None,
+              archivo_claves: Path | None = None, clave_seudonimo: str | None = None) -> FastAPI:
     servicio = ServicioModelo(
         dir_modelo or Path(os.getenv("MODELO_DIR", RAIZ / "modelo")),
-        dir_registros or Path(os.getenv("REGISTROS_DIR", RAIZ / "registros")))
+        dir_registros or Path(os.getenv("REGISTROS_DIR", RAIZ / "registros")),
+        clave_seudonimo if clave_seudonimo is not None else leer_clave_seudonimo())
+    claves = Claves.desde_archivo(archivo_claves or Path(os.getenv("CLAVES_API_ARCHIVO",
+                                                                    RAIZ / "secretos" / "claves_api.json")))
 
     @asynccontextmanager
     async def ciclo(app: FastAPI):
         servicio.cargar()
+        if not len(claves):
+            log.error("No hay claves de API configuradas: todas las rutas protegidas responderán 401")
         yield
 
     app = FastAPI(
         title="Piloto de incidencias de entrega",
         description="Comercializadora Istmeña, S. A. Predice la probabilidad de que un despacho tenga una incidencia "
                     "de entrega y recomienda si intervenirlo antes de salir. Modelo de la semana 9 (regresión logística, "
-                    "umbral 0.40). EID1041, semana 11.",
+                    "umbral 0.40). Versión 1.1 con los controles de gobernanza de la semana 12: cada llamada lleva una "
+                    "clave de API personal en la cabecera X-API-Key (botón Authorize) y ningún caso marcado se "
+                    "interviene sin la decisión registrada de la jefatura. EID1041.",
         version=__version__, lifespan=ciclo)
     app.state.servicio = servicio
+    app.state.claves = claves
+
+    def requiere(permiso: str):
+        roles = MATRIZ[permiso]
+
+        def verificar_acceso(request: Request, clave: str | None = Depends(CABECERA)) -> Usuario:
+            usuario = claves.identificar(clave)
+            base = {"fecha_hora": datetime.now(ZONA), "ruta": request.url.path, "metodo": request.method,
+                    "permiso": permiso, "usuario": usuario.usuario if usuario else None,
+                    "rol": usuario.rol if usuario else None,
+                    "origen": request.client.host if request.client else None}
+            if usuario is None:
+                servicio.accesos.agregar({**base, "resultado": "sin_clave_valida"})
+                log.warning("401 en %s desde %s", request.url.path, base["origen"])
+                raise HTTPException(401, detail="Falta la clave de API o no es válida (cabecera X-API-Key)",
+                                    headers={"WWW-Authenticate": "APIKey"})
+            if usuario.rol not in roles:
+                servicio.accesos.agregar({**base, "resultado": "denegado"})
+                log.warning("403 en %s para %s (%s)", request.url.path, usuario.usuario, usuario.rol)
+                raise HTTPException(403, detail=f"El rol '{usuario.rol}' no tiene el permiso '{permiso}' "
+                                                "según la matriz de accesos")
+            servicio.accesos.agregar({**base, "resultado": "permitido"})
+            return usuario
+        return verificar_acceso
 
     def no_disponible(ruta: str, detalle: str) -> JSONResponse:
         servicio.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "servicio_no_disponible", "ruta": ruta,
@@ -76,7 +124,7 @@ def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None)
     async def rechazo(request: Request, exc: RequestValidationError):
         errores = [{"campo": ".".join(str(p) for p in e["loc"] if p != "body"),
                     "error": MENSAJES.get(e["type"], e["msg"]), "tipo": e["type"],
-                    "valor_recibido": e.get("input") if e["type"] != "missing" else None}
+                    "valor_recibido": e.get("input") if e["type"] not in ("missing", "value_error") else None}
                    for e in exc.errors()]
         servicio.fallos.agregar({"fecha_hora": datetime.now(ZONA), "tipo": "rechazo_validacion",
                                  "ruta": request.url.path, "errores": errores})
@@ -85,17 +133,19 @@ def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None)
 
     @app.get("/", tags=["servicio"])
     def inicio():
-        return {"servicio": "Piloto de incidencias de entrega", "version": __version__, "documentacion": "/docs"}
+        return {"servicio": "Piloto de incidencias de entrega", "version": __version__, "documentacion": "/docs",
+                "formulario_de_decision": "/formulario"}
 
     @app.get("/salud", tags=["servicio"])
     def salud():
+        """Pública para el healthcheck del contenedor; no muestra datos de despachos."""
         if not servicio.disponible:
             return no_disponible("/salud", servicio.error or "Modelo no cargado")
-        return {"estado": "ok", "version_modelo": servicio.meta["version_modelo"], "umbral": servicio.umbral,
-                "sha256": servicio.meta["sha256"][:12]}
+        return {"estado": "ok", "version": __version__, "version_modelo": servicio.meta["version_modelo"],
+                "umbral": servicio.umbral, "sha256": servicio.meta["sha256"][:12]}
 
-    @app.get("/modelo", tags=["servicio"])
-    def modelo():
+    @app.get("/modelo", tags=["auditoría"])
+    def modelo(_: Usuario = Depends(requiere("ver_modelo"))):
         if not servicio.disponible:
             return no_disponible("/modelo", servicio.error or "Modelo no cargado")
         m = servicio.meta
@@ -103,20 +153,59 @@ def crear_app(dir_modelo: Path | None = None, dir_registros: Path | None = None)
                                   "variables_entrada", "dominio", "versiones"]}
 
     @app.post("/predecir", response_model=Respuesta, tags=["predicción"],
-              responses={422: {"description": "Rechazo por contrato de datos"}, 503: {"description": "Modelo no disponible"}})
-    def predecir(despacho: Despacho):
+              responses={401: {"description": "Sin clave válida"}, 403: {"description": "Rol sin permiso"},
+                         422: {"description": "Rechazo por contrato de datos"},
+                         503: {"description": "Modelo no disponible"}})
+    def predecir(despacho: Despacho, u: Usuario = Depends(requiere("predecir"))):
         try:
-            return servicio.evaluar([despacho])[0]
+            return servicio.evaluar([despacho], u.usuario)[0]
         except ModeloNoDisponible as e:
             return no_disponible("/predecir", str(e))
 
     @app.post("/predecir/lote", response_model=list[Respuesta], tags=["predicción"])
-    def predecir_lote(lote: Lote):
+    def predecir_lote(lote: Lote, u: Usuario = Depends(requiere("predecir"))):
         """Lista diaria de despachos (hasta 500): una respuesta por despacho, en el mismo orden."""
         try:
-            return servicio.evaluar(lote.despachos)
+            return servicio.evaluar(lote.despachos, u.usuario)
         except ModeloNoDisponible as e:
             return no_disponible("/predecir/lote", str(e))
+
+    @app.post("/decisiones", status_code=201, tags=["decisión humana"],
+              responses={404: {"description": "No existe la predicción"}, 409: {"description": "Ya decidido"}})
+    def decidir(entrada: Decision, u: Usuario = Depends(requiere("decidir"))):
+        """Registra la decisión de la jefatura sobre un caso (K-17). Una sola decisión por caso; no se edita."""
+        try:
+            fila = servicio.decidir(entrada, u.usuario)
+        except DecisionInvalida as e:
+            return JSONResponse(status_code=e.codigo, content={"estado": "rechazado", "detalle": e.detalle})
+        except ModeloNoDisponible as e:
+            return no_disponible("/decisiones", str(e))
+        return {"estado": "registrada", "id_prediccion": fila["id_prediccion"], "decision": fila["decision"],
+                "decidido_por": fila["decidido_por"], "fecha_hora": fila["fecha_hora"]}
+
+    @app.get("/decisiones/pendientes", tags=["decisión humana"])
+    def pendientes(_: Usuario = Depends(requiere("ver_pendientes"))):
+        """Casos de riesgo alto o en revisión manual que todavía no tienen decisión registrada."""
+        return servicio.pendientes()
+
+    @app.get("/auditoria/registros", tags=["auditoría"])
+    def auditoria_registros(_: Usuario = Depends(requiere("auditar"))):
+        """Verifica la cadena de huellas de cada registro (K-07): si alguien borró o cambió una línea, lo señala."""
+        archivos = [servicio.predicciones, servicio.decisiones, servicio.fallos, servicio.accesos]
+        resultado = [verificar(r.ruta) for r in archivos]
+        return {"integros": all(r["integro"] for r in resultado), "archivos": resultado}
+
+    @app.get("/auditoria/reconstruir/{id_prediccion}", tags=["auditoría"])
+    def auditoria_reconstruir(id_prediccion: str, _: Usuario = Depends(requiere("auditar"))):
+        """Reconstruye un caso: entradas, probabilidad, versión, umbral, decisión, motivo y quién decidió (K-08)."""
+        caso = servicio.reconstruir(id_prediccion)
+        if caso is None:
+            return JSONResponse(status_code=404, content={"estado": "no_encontrado", "id_prediccion": id_prediccion})
+        return caso
+
+    @app.get("/formulario", response_class=HTMLResponse, include_in_schema=False)
+    def formulario():
+        return (Path(__file__).parent / "formulario.html").read_text(encoding="utf-8")
 
     return app
 

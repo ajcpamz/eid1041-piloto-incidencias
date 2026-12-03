@@ -10,3 +10,6 @@ datos
 scripts
 docker
 *.md
+secretos
+respaldo_registros
+.env

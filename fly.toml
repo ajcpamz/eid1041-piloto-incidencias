@@ -1,3 +1,5 @@
+# NO AUTORIZADO EN EL PILOTO: el memorando de la semana 12 declara NO-GO publicar el servicio fuera de la red
+# interna. Este archivo se conserva solo como referencia de la semana 11; no ejecutar "fly deploy".
 # Configuración para publicar en Fly.io (fly launch --no-deploy, luego fly deploy)
 app = "piloto-incidencias-istmena"
 primary_region = "mia"

@@ -1,0 +1,72 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.15, pytest-9.0.2, pluggy-1.7.0 -- C:\Users\ABEL CASTILLO\Documents\Universidad\IoT-BigData\Taller-Despliegue-Semana11\eid1041-piloto-incidencias\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\ABEL CASTILLO\Documents\Universidad\IoT-BigData\Taller-Despliegue-Semana11\eid1041-piloto-incidencias
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 58 items
+
+tests/test_api.py::test_registro_valido PASSED                           [  1%]
+tests/test_api.py::test_campo_ausente[provincia] PASSED                  [  3%]
+tests/test_api.py::test_campo_ausente[unidades] PASSED                   [  5%]
+tests/test_api.py::test_campo_ausente[prioridad] PASSED                  [  6%]
+tests/test_api.py::test_campo_ausente[fecha_despacho] PASSED             [  8%]
+tests/test_api.py::test_campo_ausente[dias_comprometidos] PASSED         [ 10%]
+tests/test_api.py::test_campo_ausente[distancia_km] PASSED               [ 12%]
+tests/test_api.py::test_nulo_permitido_se_imputa PASSED                  [ 13%]
+tests/test_api.py::test_provincia_desconocida_va_a_revision PASSED       [ 15%]
+tests/test_api.py::test_producto_desconocido_se_puntua_con_alerta PASSED [ 17%]
+tests/test_api.py::test_prioridad_fuera_de_lista_se_rechaza PASSED       [ 18%]
+tests/test_api.py::test_categorias_se_normalizan PASSED                  [ 20%]
+tests/test_api.py::test_tipo_incorrecto[unidades-noventa-int_parsing] PASSED [ 22%]
+tests/test_api.py::test_tipo_incorrecto[unidades-95.5-int_from_float] PASSED [ 24%]
+tests/test_api.py::test_tipo_incorrecto[distancia_km-lejos-float_parsing] PASSED [ 25%]
+tests/test_api.py::test_tipo_incorrecto[fecha_despacho-03/12/2026-date_from_datetime_parsing] PASSED [ 27%]
+tests/test_api.py::test_modelo_ausente_da_503 PASSED                     [ 29%]
+tests/test_api.py::test_modelo_alterado_da_503 PASSED                    [ 31%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[descuento_pct-105] PASSED [ 32%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[descuento_pct--5] PASSED [ 34%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[unidades-0] PASSED     [ 36%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[dias_comprometidos-7] PASSED [ 37%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[distancia_km--10] PASSED [ 39%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[unidades-1250-regla L6] PASSED [ 41%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[distancia_km-900-m\xe1ximo de negocio] PASSED [ 43%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[distancia_km-40-no coincide con Chiriqu\xed] PASSED [ 44%]
+tests/test_api.py::test_columna_posterior_al_despacho_se_rechaza PASSED  [ 46%]
+tests/test_api.py::test_lote_reproduce_prueba_semana9 PASSED             [ 48%]
+tests/test_controles.py::test_sin_clave_responde_401 PASSED              [ 50%]
+tests/test_controles.py::test_sin_clave_no_revela_el_contrato PASSED     [ 51%]
+tests/test_controles.py::test_matriz_de_accesos[despacho-/predecir-post-cuerpo0-200] PASSED [ 53%]
+tests/test_controles.py::test_matriz_de_accesos[jefatura-/predecir-post-cuerpo1-200] PASSED [ 55%]
+tests/test_controles.py::test_matriz_de_accesos[auditoria-/predecir-post-cuerpo2-403] PASSED [ 56%]
+tests/test_controles.py::test_matriz_de_accesos[despacho-/decisiones-post-cuerpo3-403] PASSED [ 58%]
+tests/test_controles.py::test_matriz_de_accesos[auditoria-/decisiones-post-cuerpo4-403] PASSED [ 60%]
+tests/test_controles.py::test_matriz_de_accesos[despacho-/decisiones/pendientes-get-None-403] PASSED [ 62%]
+tests/test_controles.py::test_matriz_de_accesos[jefatura-/decisiones/pendientes-get-None-200] PASSED [ 63%]
+tests/test_controles.py::test_matriz_de_accesos[auditoria-/decisiones/pendientes-get-None-200] PASSED [ 65%]
+tests/test_controles.py::test_matriz_de_accesos[despacho-/modelo-get-None-403] PASSED [ 67%]
+tests/test_controles.py::test_matriz_de_accesos[jefatura-/modelo-get-None-403] PASSED [ 68%]
+tests/test_controles.py::test_matriz_de_accesos[auditoria-/modelo-get-None-200] PASSED [ 70%]
+tests/test_controles.py::test_matriz_de_accesos[despacho-/auditoria/registros-get-None-403] PASSED [ 72%]
+tests/test_controles.py::test_matriz_de_accesos[jefatura-/auditoria/registros-get-None-403] PASSED [ 74%]
+tests/test_controles.py::test_matriz_de_accesos[auditoria-/auditoria/registros-get-None-200] PASSED [ 75%]
+tests/test_controles.py::test_claves_inactivas_no_entran PASSED          [ 77%]
+tests/test_controles.py::test_el_archivo_de_claves_no_guarda_claves PASSED [ 79%]
+tests/test_controles.py::test_seudonimo_no_se_revierte_sin_la_clave PASSED [ 81%]
+tests/test_controles.py::test_sin_clave_de_seudonimo_el_servicio_no_arranca PASSED [ 82%]
+tests/test_controles.py::test_registros_encadenados_y_alteracion_detectada PASSED [ 84%]
+tests/test_controles.py::test_registros_sobreviven_al_reinicio PASSED    [ 86%]
+tests/test_controles.py::test_respuesta_marca_que_requiere_decision PASSED [ 87%]
+tests/test_controles.py::test_flujo_de_decision_completo PASSED          [ 89%]
+tests/test_controles.py::test_decision_sin_motivo_o_invalida_se_rechaza[cuerpo0-motivo] PASSED [ 91%]
+tests/test_controles.py::test_decision_sin_motivo_o_invalida_se_rechaza[cuerpo1-decision] PASSED [ 93%]
+tests/test_controles.py::test_decision_sin_motivo_o_invalida_se_rechaza[cuerpo2-decision] PASSED [ 94%]
+tests/test_controles.py::test_decision_sin_motivo_o_invalida_se_rechaza[cuerpo3-] PASSED [ 96%]
+tests/test_controles.py::test_decision_sobre_despacho_desconocido PASSED [ 98%]
+tests/test_controles.py::test_formulario_se_sirve_sin_datos PASSED       [100%]
+
+============================== warnings summary ===============================
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 58 passed, 1 warning in 3.23s ========================

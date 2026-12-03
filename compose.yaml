@@ -1,0 +1,27 @@
+# Despliegue del piloto en el equipo interno (versión 1.1, controles de la semana 12).
+#   uv run python scripts/crear_claves.py     (una sola vez: crea secretos/)
+#   docker compose up -d --build
+# - El puerto se publica solo en 127.0.0.1: el servicio no queda expuesto a la red (K-02). En la red interna
+#   de la empresa va detrás del proxy con TLS de TI; publicarlo fuera de la red es NO-GO en el piloto.
+# - Los registros van a un volumen con nombre: sobreviven a "docker compose down" y a reconstruir la imagen (K-07).
+# - Los secretos se montan de solo lectura desde secretos/, que no entra a git ni a la imagen (K-10).
+services:
+  piloto:
+    build: .
+    image: piloto-incidencias:1.1
+    container_name: piloto-incidencias
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - registros:/app/registros
+      - ./secretos:/run/secretos:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  registros:
+    name: piloto-registros

@@ -11,7 +11,7 @@ import unicodedata
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 PROVINCIAS = ["Bocas del Toro", "Chiriquí", "Coclé", "Colón", "Los Santos", "Panamá", "Panamá Oeste", "Veraguas"]
 PRODUCTOS = ["Aceite vegetal", "Arroz", "Bolsas para basura", "Detergente", "Jabón líquido", "Papel toalla"]
@@ -86,10 +86,12 @@ class Prediccion(BaseModel):
 
 
 class Respuesta(BaseModel):
+    id_prediccion: str = Field(description="Identificador del caso; se usa para registrar la decisión humana")
     id_despacho: str | None
     estado: Literal["puntuado", "puntuado_con_alertas", "revision_manual"]
     prediccion: Prediccion | None
     recomendacion: str
+    requiere_decision: bool = Field(description="Riesgo alto o revisión manual: la jefatura debe registrar su decisión")
     alertas: list[str]
     version_modelo: str
     fecha_hora: datetime
@@ -98,3 +100,21 @@ class Respuesta(BaseModel):
 class Lote(BaseModel):
     model_config = ConfigDict(extra="forbid")
     despachos: list[Despacho] = Field(min_length=1, max_length=500)
+
+
+class Decision(BaseModel):
+    """Decisión humana sobre un caso (K-17). Se identifica el caso por id_prediccion o por id_despacho."""
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [
+        {"id_despacho": "OP-0301", "decision": "intervenir",
+         "motivo": "Cliente confirma ventana de 8 a 10; se adelanta la salida del camión"}]})
+
+    id_prediccion: str | None = Field(None, pattern=r"^[0-9a-f]{16}$")
+    id_despacho: str | None = Field(None, pattern=r"^OP-\d{4,6}$")
+    decision: Literal["intervenir", "despachar_como_planificado"]
+    motivo: str = Field(min_length=10, max_length=500, description="Por qué se decide así; obligatorio")
+
+    @model_validator(mode="after")
+    def _un_caso(self):
+        if (self.id_prediccion is None) == (self.id_despacho is None):
+            raise ValueError("Indique id_prediccion o id_despacho (uno de los dos)")
+        return self

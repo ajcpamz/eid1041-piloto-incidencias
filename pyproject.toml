@@ -1,7 +1,7 @@
 [project]
 name = "piloto-incidencias"
-version = "1.0.0"
-description = "Servicio de predicción de incidencias de entrega, Comercializadora Istmeña, S. A. (EID1041, semana 11)"
+version = "1.1.0"
+description = "Servicio de predicción de incidencias de entrega, Comercializadora Istmeña, S. A. (EID1041, semanas 11 y 12)"
 readme = "README.md"
 authors = [{ name = "Abel Castillo" }]
 requires-python = ">=3.12,<3.13"

@@ -1,24 +1,29 @@
-"""Carga del modelo con verificación de huella (C-07), reglas del contrato y registro de cada predicción (C-10)."""
+"""Carga del modelo con verificación de huella (C-07), reglas del contrato, registro de cada predicción (C-10)
+y registro de la decisión humana sobre cada caso marcado (K-17, condición C4 de la semana 12)."""
 import hashlib
+import hmac
 import json
 import logging
 import pickle
 import threading
+import uuid
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import preparacion  # noqa: F401  (pickle necesita la clase PrepararDespacho)
-from .contrato import (DISTANCIA_MAX, HOLGURA_DISTANCIA, PROVINCIAS, PRODUCTOS, UNIDADES_MAX, Despacho, Prediccion,
-                       Respuesta)
+from .contrato import (DISTANCIA_MAX, HOLGURA_DISTANCIA, PROVINCIAS, PRODUCTOS, UNIDADES_MAX, Decision, Despacho,
+                       Prediccion, Respuesta)
 from .preparacion import a_dataframe
+from .registros import Registro
 
 log = logging.getLogger("piloto")
 ZONA = ZoneInfo("America/Panama")
+LARGO_MINIMO_CLAVE = 32
 
 RECOMENDACION = {
-    "alto": "Riesgo alto: intervenir antes de despachar (confirmar la ventana de entrega con el cliente y revisar "
-            "carga y ruta). La decisión final la toma la jefatura de logística (control C-15).",
+    "alto": "Riesgo alto: se sugiere intervenir antes de despachar (confirmar la ventana de entrega con el cliente y "
+            "revisar carga y ruta). No se actúa sin la decisión registrada de la jefatura de logística (K-17).",
     "bajo": "Riesgo bajo: despachar según lo planificado.",
     "revision": "No se puntúa: la provincia no tiene historia en el modelo. Enviar a revisión manual de la jefatura "
                 "de logística (control C-05).",
@@ -26,38 +31,56 @@ RECOMENDACION = {
 
 
 class ModeloNoDisponible(RuntimeError):
-    """El archivo del modelo falta, está dañado o su huella no coincide con la registrada."""
+    """El modelo falta, está dañado, su huella no coincide o falta la clave del seudónimo."""
 
 
-class Registro:
-    """Archivo JSONL al que solo se le agregan líneas."""
-
-    def __init__(self, ruta: Path):
-        self.ruta = ruta
-        self._candado = threading.Lock()
-
-    def agregar(self, fila: dict):
-        self.ruta.parent.mkdir(parents=True, exist_ok=True)
-        with self._candado, open(self.ruta, "a", encoding="utf-8") as f:
-            f.write(json.dumps(fila, ensure_ascii=False, default=str) + "\n")
+class DecisionInvalida(ValueError):
+    def __init__(self, codigo: int, detalle: str):
+        super().__init__(detalle)
+        self.codigo, self.detalle = codigo, detalle
 
 
-def seudonimo(id_despacho: str | None) -> str | None:
-    return None if id_despacho is None else hashlib.sha256(id_despacho.encode()).hexdigest()[:12]
+def seudonimo(id_despacho: str | None, clave: bytes) -> str | None:
+    """HMAC-SHA-256 con clave secreta (K-09): sin la clave no se puede recalcular ni revertir probando códigos."""
+    if id_despacho is None:
+        return None
+    return hmac.new(clave, id_despacho.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
 
 
 class ServicioModelo:
-    def __init__(self, dir_modelo: Path, dir_registros: Path):
+    def __init__(self, dir_modelo: Path, dir_registros: Path, clave_seudonimo: str | None):
         self.dir_modelo = Path(dir_modelo)
-        self.predicciones = Registro(Path(dir_registros) / "predicciones.jsonl")
-        self.fallos = Registro(Path(dir_registros) / "fallos.jsonl")
+        self.dir_registros = Path(dir_registros)
+        self.predicciones = Registro(self.dir_registros / "predicciones.jsonl")
+        self.decisiones = Registro(self.dir_registros / "decisiones.jsonl")
+        self.fallos = Registro(self.dir_registros / "fallos.jsonl")
+        self.accesos = Registro(self.dir_registros / "accesos.jsonl")
+        self.clave = clave_seudonimo.encode("utf-8") if clave_seudonimo else None
         self.pipeline = None
         self.meta: dict = {}
         self.error: str | None = None
+        self._candado = threading.Lock()
+        # Índices en memoria, reconstruidos desde los registros persistentes al arrancar
+        self.casos: dict[str, dict] = {}                 # id_prediccion -> datos para decidir
+        self.ultimo_por_seudonimo: dict[str, str] = {}   # seudónimo -> última predicción de ese despacho
+        self.decididos: set[str] = set()
+        for f in self.predicciones.leer():
+            self._indexar(f)
+        for f in self.decisiones.leer():
+            self.decididos.add(f["id_prediccion"])
+
+    def _indexar(self, f: dict):
+        self.casos[f["id_prediccion"]] = {k: f[k] for k in ("id_prediccion", "fecha_hora", "id_seudonimo", "estado",
+                                                             "probabilidad", "requiere_decision")}
+        if f["id_seudonimo"]:
+            self.ultimo_por_seudonimo[f["id_seudonimo"]] = f["id_prediccion"]
 
     # ---------- carga ----------
     def cargar(self):
         try:
+            if self.clave is None or len(self.clave) < LARGO_MINIMO_CLAVE:
+                raise ModeloNoDisponible(f"Falta la clave del seudónimo (SEUDONIMO_CLAVE, {LARGO_MINIMO_CLAVE} "
+                                         "caracteres o más); sin ella no se registran predicciones (K-09)")
             ruta_bin = self.dir_modelo / "modelo_incidencias.bin"
             self.meta = json.loads((self.dir_modelo / "metadatos.json").read_text(encoding="utf-8"))
             huella = hashlib.sha256(ruta_bin.read_bytes()).hexdigest()
@@ -110,7 +133,7 @@ class ServicioModelo:
         return fila, alertas, True
 
     # ---------- predicción ----------
-    def evaluar(self, despachos: list[Despacho]) -> list[Respuesta]:
+    def evaluar(self, despachos: list[Despacho], usuario: str) -> list[Respuesta]:
         if not self.disponible:
             raise ModeloNoDisponible(self.error or "Modelo no cargado")
         ahora = datetime.now(ZONA)
@@ -127,15 +150,68 @@ class ServicioModelo:
                 estado, texto = ("puntuado_con_alertas" if alertas else "puntuado"), RECOMENDACION[riesgo]
             else:
                 pred, estado, texto = None, "revision_manual", RECOMENDACION["revision"]
-            r = Respuesta(id_despacho=d.id_despacho, estado=estado, prediccion=pred, recomendacion=texto,
-                          alertas=alertas, version_modelo=self.meta["version_modelo"], fecha_hora=ahora)
+            requiere = pred is None or pred.riesgo == "alto"
+            r = Respuesta(id_prediccion=uuid.uuid4().hex[:16], id_despacho=d.id_despacho, estado=estado,
+                          prediccion=pred, recomendacion=texto, requiere_decision=requiere, alertas=alertas,
+                          version_modelo=self.meta["version_modelo"], fecha_hora=ahora)
             respuestas.append(r)
-            entradas = d.model_dump(mode="json", exclude={"id_despacho"})
-            self.predicciones.agregar({
-                "fecha_hora": ahora, "id_seudonimo": seudonimo(d.id_despacho), "entradas": entradas,
+            fila_reg = self.predicciones.agregar({
+                "id_prediccion": r.id_prediccion, "fecha_hora": ahora,
+                "id_seudonimo": seudonimo(d.id_despacho, self.clave),
+                "entradas": d.model_dump(mode="json", exclude={"id_despacho"}),
                 "probabilidad": pred.probabilidad if pred else None, "umbral": self.umbral,
                 "version_modelo": self.meta["version_modelo"], "estado": estado,
-                "recomendacion": pred.riesgo if pred else "revision_manual", "alertas": alertas,
-                # La decisión humana y su motivo se agregan después desde el formulario (C-10, C-15)
-                "decision": None, "usuario": None})
+                "recomendacion": pred.riesgo if pred else "revision_manual", "requiere_decision": requiere,
+                "alertas": alertas, "solicitado_por": usuario})
+            with self._candado:
+                self._indexar(fila_reg)
         return respuestas
+
+    # ---------- decisión humana (K-17) ----------
+    def decidir(self, entrada: Decision, usuario: str) -> dict:
+        if not self.disponible:
+            raise ModeloNoDisponible(self.error or "Modelo no cargado")
+        with self._candado:
+            if entrada.id_prediccion:
+                id_pred = entrada.id_prediccion
+            else:
+                id_pred = self.ultimo_por_seudonimo.get(seudonimo(entrada.id_despacho, self.clave))
+                if id_pred is None:
+                    raise DecisionInvalida(404, f"No hay una predicción registrada para {entrada.id_despacho}")
+            caso = self.casos.get(id_pred)
+            if caso is None:
+                raise DecisionInvalida(404, f"No existe la predicción {id_pred}")
+            if id_pred in self.decididos:
+                raise DecisionInvalida(409, "Ese caso ya tiene una decisión registrada y los registros no se modifican. "
+                                            "Una corrección se pide a gobernanza y queda como incidente.")
+            if caso["probabilidad"] is None:
+                sugerido = "revision_manual"
+            else:
+                sugerido = "intervenir" if caso["requiere_decision"] else "despachar_como_planificado"
+            fila = self.decisiones.agregar({
+                "id_prediccion": id_pred, "fecha_hora": datetime.now(ZONA), "id_seudonimo": caso["id_seudonimo"],
+                "sugerencia_modelo": sugerido, "decision": entrada.decision, "motivo": entrada.motivo.strip(),
+                "decidido_por": usuario})
+            self.decididos.add(id_pred)
+        return fila
+
+    def pendientes(self) -> dict:
+        """Indicador del expediente: casos de alto riesgo o en revisión con decisión registrada (meta 100 %)."""
+        with self._candado:
+            requieren = [c for c in self.casos.values() if c["requiere_decision"]]
+            faltan = [c for c in requieren if c["id_prediccion"] not in self.decididos]
+        con = len(requieren) - len(faltan)
+        return {"casos_que_requieren_decision": len(requieren), "con_decision": con,
+                "porcentaje_con_decision": round(100 * con / len(requieren), 1) if requieren else 100.0,
+                "pendientes": sorted(faltan, key=lambda c: c["fecha_hora"])}
+
+    def reconstruir(self, id_prediccion: str) -> dict | None:
+        """Prueba de reconstrucción (K-08): entradas, probabilidad, versión, umbral, decisión y quién decidió."""
+        pred = next((f for f in self.predicciones.leer() if f["id_prediccion"] == id_prediccion), None)
+        if pred is None:
+            return None
+        dec = next((f for f in self.decisiones.leer() if f["id_prediccion"] == id_prediccion), None)
+        quitar = ("huella", "huella_anterior")
+        return {"prediccion": {k: v for k, v in pred.items() if k not in quitar},
+                "decision": {k: v for k, v in dec.items() if k not in quitar} if dec else None,
+                "completo": dec is not None or not pred["requiere_decision"]}

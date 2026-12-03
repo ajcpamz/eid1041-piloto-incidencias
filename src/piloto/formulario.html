@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisión sobre despachos marcados</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  p.nota { color: #555; margin-top: 0; }
+  fieldset { border: 1px solid #ccc; border-radius: 6px; margin: 1.2rem 0; padding: 1rem; }
+  label { display: block; margin: .6rem 0 .2rem; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: .45rem; font: inherit; box-sizing: border-box; }
+  textarea { min-height: 5rem; }
+  button { margin-top: .9rem; padding: .5rem 1rem; font: inherit; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: .8rem; font-size: .92rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .35rem; text-align: left; }
+  #mensaje { margin-top: 1rem; padding: .7rem; border-radius: 6px; display: none; white-space: pre-wrap; }
+  .ok { background: #e7f5ea; border: 1px solid #8cc79a; }
+  .error { background: #fbeaea; border: 1px solid #d99; }
+</style>
+</head>
+<body>
+<h1>Decisión sobre despachos marcados</h1>
+<p class="nota">Ningún despacho se interviene ni se reprograma sin una decisión registrada aquí (control K-17).
+La decisión queda firmada con su usuario y no se puede editar.</p>
+
+<fieldset>
+  <legend>Identificación</legend>
+  <label for="clave">Clave de API personal</label>
+  <input id="clave" type="password" autocomplete="off" placeholder="Se usa solo en esta pestaña; no se guarda">
+</fieldset>
+
+<fieldset>
+  <legend>Casos pendientes</legend>
+  <button type="button" id="ver">Ver casos sin decisión</button>
+  <div id="resumen"></div>
+  <table id="tabla" hidden>
+    <thead><tr><th>Caso</th><th>Fecha y hora</th><th>Estado</th><th>Probabilidad</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Registrar decisión</legend>
+  <label for="caso">Despacho (OP-0301) o identificador del caso</label>
+  <input id="caso" placeholder="OP-0301">
+  <label for="decision">Decisión</label>
+  <select id="decision">
+    <option value="">Elija una opción</option>
+    <option value="intervenir">Intervenir antes de despachar</option>
+    <option value="despachar_como_planificado">Despachar como estaba planificado</option>
+  </select>
+  <label for="motivo">Motivo (obligatorio, mínimo 10 caracteres)</label>
+  <textarea id="motivo" maxlength="500"></textarea>
+  <button type="button" id="registrar">Registrar decisión</button>
+</fieldset>
+
+<div id="mensaje" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function mostrar(texto, ok) {
+  const m = $("mensaje");
+  m.textContent = texto;
+  m.className = ok ? "ok" : "error";
+  m.style.display = "block";
+}
+
+async function llamar(ruta, opciones = {}) {
+  const clave = $("clave").value.trim();
+  if (!clave) { mostrar("Escriba su clave de API.", false); return null; }
+  const r = await fetch(ruta, { ...opciones, headers: { "X-API-Key": clave, "Content-Type": "application/json" } });
+  const cuerpo = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const detalle = cuerpo.detail || cuerpo.detalle ||
+      (cuerpo.errores || []).map((e) => `${e.campo}: ${e.error}`).join("\n") || `Error ${r.status}`;
+    mostrar(detalle, false);
+    return null;
+  }
+  return cuerpo;
+}
+
+$("ver").addEventListener("click", async () => {
+  const datos = await llamar("/decisiones/pendientes");
+  if (!datos) return;
+  $("resumen").textContent = `${datos.con_decision} de ${datos.casos_que_requieren_decision} casos con decisión ` +
+    `(${datos.porcentaje_con_decision} %). Pendientes: ${datos.pendientes.length}.`;
+  const cuerpo = $("tabla").querySelector("tbody");
+  cuerpo.replaceChildren();
+  for (const c of datos.pendientes) {
+    const fila = document.createElement("tr");
+    const celdas = [c.id_prediccion, c.fecha_hora.replace("T", " ").slice(0, 16), c.estado,
+                    c.probabilidad === null ? "sin puntuar" : c.probabilidad.toFixed(2)];
+    for (const v of celdas) { const td = document.createElement("td"); td.textContent = v; fila.append(td); }
+    const td = document.createElement("td");
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "Decidir";
+    b.addEventListener("click", () => { $("caso").value = c.id_prediccion; $("decision").focus(); });
+    td.append(b); fila.append(td); cuerpo.append(fila);
+  }
+  $("tabla").hidden = datos.pendientes.length === 0;
+});
+
+$("registrar").addEventListener("click", async () => {
+  const caso = $("caso").value.trim();
+  const cuerpo = { decision: $("decision").value, motivo: $("motivo").value };
+  if (/^OP-/i.test(caso)) cuerpo.id_despacho = caso.toUpperCase(); else cuerpo.id_prediccion = caso;
+  if (!cuerpo.decision) { mostrar("Elija una decisión.", false); return; }
+  const r = await llamar("/decisiones", { method: "POST", body: JSON.stringify(cuerpo) });
+  if (!r) return;
+  mostrar(`Decisión registrada: ${r.decision} sobre el caso ${r.id_prediccion}, por ${r.decidido_por}.`, true);
+  $("motivo").value = ""; $("decision").value = "";
+});
+</script>
+</body>
+</html>

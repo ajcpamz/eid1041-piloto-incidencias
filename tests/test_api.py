@@ -6,20 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
 
-from piloto.api import crear_app
 from piloto.contrato import EJEMPLO
 from piloto.preparacion import ENTRADA
 
 RAIZ = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture()
-def cliente(tmp_path):
-    with TestClient(crear_app(RAIZ / "modelo", tmp_path / "registros")) as c:
-        c.registros = tmp_path / "registros"
-        yield c
 
 
 def con(**cambios):
@@ -104,8 +95,8 @@ def test_tipo_incorrecto(cliente, campo, valor, tipo):
 
 
 # 5. Servicio no disponible
-def test_modelo_ausente_da_503(tmp_path):
-    with TestClient(crear_app(tmp_path / "sin_modelo", tmp_path / "reg")) as c:
+def test_modelo_ausente_da_503(tmp_path, fabrica):
+    with fabrica(tmp_path / "sin_modelo", registros=tmp_path / "reg") as c:
         assert c.get("/salud").status_code == 503
         r = c.post("/predecir", json=EJEMPLO)
         assert r.status_code == 503 and r.json()["estado"] == "no_disponible"
@@ -113,12 +104,12 @@ def test_modelo_ausente_da_503(tmp_path):
     assert tipos[0] == "modelo_no_disponible" and "servicio_no_disponible" in tipos
 
 
-def test_modelo_alterado_da_503(tmp_path):
+def test_modelo_alterado_da_503(tmp_path, fabrica):
     copia = tmp_path / "modelo"
     shutil.copytree(RAIZ / "modelo", copia)
     with open(copia / "modelo_incidencias.bin", "ab") as f:
         f.write(b"x")                                   # cualquier cambio altera la huella SHA-256 (C-07)
-    with TestClient(crear_app(copia, tmp_path / "reg")) as c:
+    with fabrica(copia, registros=tmp_path / "reg") as c:
         r = c.get("/salud")
         assert r.status_code == 503 and "Huella" in r.json()["causa"]
 

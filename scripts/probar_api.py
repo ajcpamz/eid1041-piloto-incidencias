@@ -4,6 +4,8 @@ Uso:
   uv run python scripts/probar_api.py --url http://localhost:8000 --etiqueta local
   uv run python scripts/probar_api.py --url http://localhost:8080 --etiqueta docker
 Genera evidencias/pruebas_<etiqueta>.md (tabla y respuestas) y evidencias/fallos_cliente.log.
+Versión 1.1: usa las claves de secretos/claves_para_entregar.json (scripts/crear_claves.py) y prueba además
+la matriz de accesos, la decisión humana y la verificación de los registros.
 """
 import argparse
 import json
@@ -69,6 +71,32 @@ CASOS = [
 ]
 
 
+DECISION = {"id_despacho": "OP-0301", "decision": "intervenir",
+            "motivo": "Cliente confirma ventana de 8 a 10; se adelanta la salida"}
+
+# Controles de la semana 12: (control, caso, rol que llama o None, método, ruta, cuerpo, código esperado, condición)
+CONTROLES = [
+    ("C1 Clave de API", "Predecir sin clave", None, "post", "/predecir", VALIDO, 401, lambda j: "clave" in j["detail"]),
+    ("C1 Clave de API", "Predecir con clave inventada", "inventada", "post", "/predecir", VALIDO, 401, lambda j: True),
+    ("C6 Matriz de accesos", "Auditoría intenta puntuar", "auditoria", "post", "/predecir", VALIDO, 403,
+     lambda j: "matriz" in j["detail"]),
+    ("C6 Matriz de accesos", "Despacho intenta decidir", "despacho", "post", "/decisiones", DECISION, 403, lambda j: True),
+    ("C6 Matriz de accesos", "Despacho intenta ver /modelo", "despacho", "get", "/modelo", None, 403, lambda j: True),
+    ("C4 Decisión humana", "Jefatura decide sin motivo", "jefatura", "post", "/decisiones",
+     {**DECISION, "motivo": "ok"}, 422, lambda j: j["errores"][0]["campo"] == "motivo"),
+    ("C4 Decisión humana", "Jefatura registra la decisión sobre OP-0301", "jefatura", "post", "/decisiones", DECISION,
+     201, lambda j: j["estado"] == "registrada"),
+    ("C4 Decisión humana", "Segunda decisión sobre el mismo caso", "jefatura", "post", "/decisiones", DECISION, 409,
+     lambda j: j["estado"] == "rechazado"),
+    ("C4 Decisión humana", "Jefatura consulta pendientes", "jefatura", "get", "/decisiones/pendientes", None, 200,
+     lambda j: j["casos_que_requieren_decision"] >= 1),
+    ("C2 Registros", "Auditoría verifica la cadena de huellas", "auditoria", "get", "/auditoria/registros", None, 200,
+     lambda j: j["integros"] is True),
+    ("C6 Matriz de accesos", "Auditoría consulta /modelo", "auditoria", "get", "/modelo", None, 200,
+     lambda j: j["umbral"] == 0.4),
+]
+
+
 def esperar(url, segundos=30):
     fin = time.time() + segundos
     while time.time() < fin:
@@ -85,6 +113,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--etiqueta", default="local")
+    ap.add_argument("--claves", default=str(RAIZ / "secretos" / "claves_para_entregar.json"))
     ap.add_argument("--url-caida", default="http://localhost:8999", help="Dirección sin servicio para la prueba de caída")
     a = ap.parse_args()
     url = a.url.rstrip("/")
@@ -92,18 +121,24 @@ def main():
         log.error("El servicio %s no respondió en 30 s", url)
         raise SystemExit(f"El servicio {url} no responde")
 
+    entregadas = json.loads(Path(a.claves).read_text(encoding="utf-8"))
+    clave_de = {d["rol"]: d["clave"] for d in entregadas.values()}
+    clave_de["inventada"] = "pk_inventada_para_la_prueba"
+
     filas, detalle = [], []
     salud = requests.get(url + "/salud", timeout=5).json()
-    for prueba, caso, metodo, ruta, cuerpo, codigo, cond in CASOS:
-        r = getattr(requests, metodo)(url + ruta, json=cuerpo, timeout=10)
+    todos = [(p, c, "despacho", m, ru, cu, co, f) for p, c, m, ru, cu, co, f in CASOS] + CONTROLES
+    for prueba, caso, rol, metodo, ruta, cuerpo, codigo, cond in todos:
+        cabeceras = {"X-API-Key": clave_de[rol]} if rol else {}
+        r = getattr(requests, metodo)(url + ruta, json=cuerpo, headers=cabeceras, timeout=10)
         j = r.json()
         ok = r.status_code == codigo and cond(j)
-        filas.append((prueba, caso, codigo, r.status_code, "Cumple" if ok else "NO CUMPLE"))
+        filas.append((prueba, f"{caso} ({rol or 'sin clave'})", codigo, r.status_code, "Cumple" if ok else "NO CUMPLE"))
         detalle.append((prueba, caso, cuerpo, r.status_code, j))
 
     # Servicio no disponible: se llama a una dirección sin servicio; el cliente identifica y registra el fallo
     try:
-        requests.post(a.url_caida + "/predecir", json=VALIDO, timeout=3)
+        requests.post(a.url_caida + "/predecir", json=VALIDO, headers={"X-API-Key": clave_de["despacho"]}, timeout=3)
         resultado = "NO CUMPLE (respondió)"
         codigo_obtenido = "respuesta"
     except requests.RequestException as e:
@@ -114,14 +149,14 @@ def main():
 
     ahora = datetime.now().strftime("%d-%m-%Y %H:%M")
     md = [f"# Evidencia de pruebas: {a.etiqueta}", "",
-          f"Servicio: `{url}` | Fecha: {ahora} | Modelo {salud['version_modelo']}, umbral {salud['umbral']}, "
+          f"Servicio: `{url}` | Versión {salud.get('version', '1.0.0')} | Fecha: {ahora} | Modelo {salud['version_modelo']}, umbral {salud['umbral']}, "
           f"sha256 {salud['sha256']}...", "",
           "| Prueba obligatoria | Caso | Código esperado | Código obtenido | Resultado |", "|---|---|---|---|---|"]
     md += [f"| {p} | {c} | {e} | {o} | {r} |" for p, c, e, o, r in filas]
     cumple = sum(f[4] == "Cumple" for f in filas)
     md += ["", f"**{cumple} de {len(filas)} casos cumplen.**", "", "## Solicitudes y respuestas", ""]
     for p, c, cuerpo, cod, j in detalle:
-        md += [f"### {p}: {c}", "", "Solicitud:", "```json", json.dumps(cuerpo, ensure_ascii=False), "```",
+        md += [f"### {p}: {c}", "", "Solicitud:", "```json", json.dumps(cuerpo, ensure_ascii=False) if cuerpo else "(sin cuerpo)", "```",
                f"Respuesta (HTTP {cod}):", "```json", json.dumps(j, ensure_ascii=False, indent=2), "```", ""]
     (EVID / f"pruebas_{a.etiqueta}.md").write_text("\n".join(md), encoding="utf-8")
     for f in filas:
