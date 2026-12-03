@@ -1,0 +1,301 @@
+﻿id_transaccion,fecha_despacho,provincia,categoria,producto,unidades,precio_unitario_b/.,descuento_pct,prioridad,distancia_km,dias_comprometidos,dias_entrega,incidencia
+OP-0001,2026-01-05,Panamá Oeste,Alimentos,Aceite vegetal,56,5.10,0,Estándar,36,1,1,0
+OP-0002,2026-01-05,Veraguas,Hogar,Bolsas para basura,125,2.90,15,Urgente,241,1,1,0
+OP-0003,2026-01-05,Panamá Oeste,Limpieza,Detergente,67,4.75,15,Estándar,38,1,1,0
+OP-0004,2026-01-06,Los Santos,Hogar,Papel toalla,80,3.80,0,Estándar,291,2,1,0
+OP-0005,2026-01-06,Panamá,Alimentos,Aceite vegetal,74,5.10,5,Estándar,29,1,1,0
+OP-0006,2026-01-06,Panamá Oeste,Hogar,Papel toalla,69,3.80,0,Urgente,54,1,4,1
+OP-0007,2026-01-07,Los Santos,Hogar,Bolsas para basura,52,2.90,15,Estándar,310,2,1,0
+OP-0008,2026-01-07,Coclé,Alimentos,Aceite vegetal,34,5.10,10,Estándar,144,1,1,0
+OP-0009,2026-01-07,Bocas del Toro,Hogar,Bolsas para basura,88,2.90,10,Estándar,610,4,5,1
+OP-0010,2026-01-08,Panamá,Hogar,Bolsas para basura,83,2.90,10,Estándar,25,1,1,0
+OP-0011,2026-01-08,Panamá,Hogar,Papel toalla,81,3.80,0,Estándar,45,1,1,0
+OP-0012,2026-01-08,Chiriquí,Limpieza,Jabón líquido,90,3.20,5,Estándar,458,3,2,0
+OP-0013,2026-01-09,Panamá Oeste,Alimentos,Arroz,38,2.40,,Estándar,44,1,1,0
+OP-0014,2026-01-09,Panamá,Limpieza,Jabón líquido,51,3.20,5,Estándar,19,1,1,0
+OP-0015,2026-01-09,Colón,Hogar,Bolsas para basura,77,2.90,5,Estándar,82,1,1,0
+OP-0016,2026-01-10,Chiriquí,Alimentos,Aceite vegetal,89,5.10,5,Estándar,434,3,2,0
+OP-0017,2026-01-10,Colón,Hogar,Papel toalla,31,3.80,0,Estándar,80,1,1,0
+OP-0018,2026-01-10,Panamá,Hogar,Bolsas para basura,119,2.90,0,Estándar,32,1,1,0
+OP-0019,2026-01-11,Panamá,Hogar,Bolsas para basura,39,2.90,0,Estándar,21,1,1,0
+OP-0020,2026-01-11,Chiriquí,Alimentos,Arroz,83,2.40,0,Estándar,457,3,4,1
+OP-0021,2026-01-11,Coclé,Hogar,Papel toalla,25,3.80,0,Urgente,126,1,1,0
+OP-0022,2026-01-12,Veraguas,Alimentos,Aceite vegetal,57,5.10,10,Estándar,228,2,2,0
+OP-0023,2026-01-12,Panamá,Hogar,Bolsas para basura,22,2.90,0,Estándar,11,1,1,0
+OP-0024,2026-01-12,Veraguas,Alimentos,Aceite vegetal,40,5.10,10,Estándar,265,2,1,0
+OP-0025,2026-01-13,Coclé,Hogar,Bolsas para basura,109,2.90,0,Urgente,141,1,4,1
+OP-0026,2026-01-13,Panamá Oeste,Hogar,Bolsas para basura,37,2.90,0,Estándar,43,1,4,1
+OP-0027,2026-01-13,Panamá Oeste,Alimentos,Arroz,63,2.40,5,Estándar,59,1,1,1
+OP-0028,2026-01-14,Colón,Alimentos,Arroz,38,2.40,10,Estándar,102,1,4,1
+OP-0029,2026-01-14,Colón,Hogar,Bolsas para basura,115,2.90,10,Estándar,92,1,5,1
+OP-0030,2026-01-14,Veraguas,Alimentos,Aceite vegetal,26,5.10,15,Estándar,264,2,1,0
+OP-0031,2026-01-15,Panamá,Hogar,Bolsas para basura,129,2.90,5,Estándar,21,1,1,1
+OP-0032,2026-01-15,Panamá,Limpieza,Jabón líquido,130,3.20,0,Urgente,16,1,1,0
+OP-0032,2026-01-15,Panamá,Limpieza,Jabón líquido,130,3.20,0,Urgente,16,1,1,0
+OP-0033,2026-01-15,Panamá,Alimentos,Aceite vegetal,13,5.10,0,Estándar,28,1,1,0
+OP-0034,2026-01-16,Panamá,Hogar,Bolsas para basura,110,2.90,15,Estándar,6,1,1,1
+OP-0035,2026-01-16,Los Santos,Hogar,Papel toalla,62,3.80,10,Estándar,297,2,2,0
+OP-0036,2026-01-16,Panamá,Hogar,Bolsas para basura,82,2.90,0,Urgente,43,1,1,0
+OP-0037,2026-01-17,Panamá Oeste,Limpieza,Jabón líquido,62,3.20,10,Urgente,44,1,1,1
+OP-0038,2026-01-17,Panamá Oeste,Alimentos,Arroz,24,2.40,0,Estándar,59,1,1,0
+OP-0039,2026-01-17,Bocas del Toro,Hogar,Bolsas para basura,50,2.90,0,Urgente,610,3,3,0
+OP-0040,2026-01-18,Chiriquí,Alimentos,Arroz,9,2.40,10,Estándar,442,3,3,0
+OP-0041,2026-01-18,Chiriquí,Hogar,Papel toalla,106,3.80,0,Urgente,445,2,6,1
+OP-0042,2026-01-18,Panamá Oeste,Limpieza,Detergente,35,4.75,15,Estándar,49,1,1,0
+OP-0043,2026-01-19,Chiriquí,Hogar,Papel toalla,16,3.80,0,Estándar,438,3,2,0
+OP-0044,2026-01-19,Panamá Oeste,Alimentos,Aceite vegetal,12,5.10,0,Estándar,34,1,1,0
+OP-0045,2026-01-19,Panamá Oeste,Alimentos,Aceite vegetal,81,5.10,5,Estándar,,1,1,0
+OP-0046,2026-01-20,Panamá,Limpieza,Detergente,110,4.75,0,Estándar,17,1,1,0
+OP-0047,2026-01-20,Panamá Oeste,Limpieza,Detergente,21,4.75,15,Estándar,55,1,1,0
+OP-0048,2026-01-20,Panamá Oeste,Limpieza,Jabón líquido,17,3.20,0,Estándar,65,1,1,0
+OP-0049,2026-01-21,Bocas del Toro,Alimentos,Arroz,16,2.40,0,Urgente,614,3,7,1
+OP-0050,2026-01-21,Panamá,Alimentos,Aceite vegetal,114,5.10,5,Estándar,22,1,3,1
+OP-0051,2026-01-21,Chiriquí,Hogar,Bolsas para basura,113,2.90,0,Estándar,426,3,5,1
+OP-0052,2026-01-22,Colón,Hogar,Bolsas para basura,16,2.90,5,Estándar,99,1,1,0
+OP-0053,2026-01-22,Veraguas,Limpieza,Jabón líquido,101,3.20,15,Estándar,262,2,2,1
+OP-0054,2026-01-22,Chiriquí,Hogar,Bolsas para basura,117,2.90,5,Estándar,424,3,2,0
+OP-0055,2026-01-23,Panamá,Alimentos,Arroz,47,2.40,10,Estándar,8,1,1,0
+OP-0056,2026-01-23,Colón,Limpieza,Jabón líquido,83,3.20,10,Estándar,74,1,1,0
+OP-0057,2026-01-23,Veraguas,Limpieza,Detergente,122,4.75,0,Estándar,259,2,2,0
+OP-0058,2026-01-24,Panamá Oeste,Limpieza,Detergente,76,4.75,0,Estándar,73,1,1,0
+OP-0059,2026-01-24,Panamá,Hogar,Papel toalla,105,3.80,5,Urgente,21,1,1,0
+OP-0060,2026-01-24,Los Santos,Alimentos,Arroz,130,2.40,0,Urgente,298,1,1,1
+OP-0061,2026-01-25,Chiriquí,Limpieza,Detergente,62,4.75,10,Estándar,451,3,2,0
+OP-0062,2026-01-25,Panamá,Hogar,Bolsas para basura,94,2.90,5,Estándar,28,1,1,0
+OP-0063,2026-01-25,Panamá,Hogar,Bolsas para basura,33,2.90,0,Estándar,36,1,1,0
+OP-0064,2026-01-26,Bocas del Toro,Hogar,Papel toalla,58,3.80,15,Estándar,590,4,4,0
+OP-0065,2026-01-26,Panamá Oeste,Hogar,Bolsas para basura,88,2.90,10,Estándar,64,1,1,0
+OP-0066,2026-01-26,Los Santos,Hogar,Bolsas para basura,78,2.90,15,Estándar,321,2,2,0
+OP-0067,2026-01-27,Veraguas,Hogar,Papel toalla,52,3.80,15,Estándar,260,2,1,0
+OP-0068,2026-01-27,Panamá Oeste,Alimentos,Aceite vegetal,17,5.10,10,Urgente,38,1,1,0
+OP-0069,2026-01-27,Los Santos,Limpieza,Detergente,105,4.75,10,Estándar,299,2,3,1
+OP-0070,2026-01-28,Colón,Alimentos,Aceite vegetal,16,5.10,10,Estándar,69,1,1,0
+OP-0071,2026-01-28,Panamá,Limpieza,Jabón líquido,54,3.20,10,Urgente,27,1,4,1
+OP-0072,2026-01-28,Coclé,Hogar,Bolsas para basura,101,2.90,5,Estándar,118,1,1,0
+OP-0073,2026-01-29,Coclé,Hogar,Bolsas para basura,106,2.90,5,Estándar,123,1,1,0
+OP-0074,2026-01-29,Colón,Hogar,Bolsas para basura,63,2.90,0,Urgente,70,1,1,0
+OP-0075,2026-01-29,Los Santos,Limpieza,Detergente,122,4.75,5,Urgente,300,1,2,1
+OP-0076,2026-01-30,Coclé,Limpieza,Detergente,66,4.75,0,Estándar,157,1,1,0
+OP-0077,2026-01-30,Veraguas,Limpieza,Detergente,118,4.75,10,Estándar,245,2,5,1
+OP-0078,2026-01-30,Panamá Oeste,Limpieza,Detergente,97,4.75,15,Estándar,39,1,2,1
+OP-0079,2026-01-31,Panamá Oeste,Alimentos,Arroz,85,2.40,0,Estándar,73,1,1,0
+OP-0080,2026-01-31,Los Santos,Alimentos,Arroz,97,2.40,5,Estándar,304,2,2,0
+OP-0081,2026-01-31,Panamá Oeste,Alimentos,Arroz,89,2.40,15,Estándar,48,1,1,0
+OP-0082,2026-02-01,Panamá Oeste,Limpieza,Jabón líquido,63,3.20,10,Urgente,63,1,1,0
+OP-0083,2026-02-01,Veraguas,Hogar,Papel toalla,41,3.80,10,Estándar,245,2,6,1
+OP-0084,2026-02-01,Colón,Alimentos,Arroz,38,2.40,5,Estándar,59,1,1,0
+OP-0085,2026-02-02,Veraguas,Hogar,Bolsas para basura,84,2.90,5,Estándar,259,2,2,0
+OP-0086,2026-02-02,Chiriquí,Alimentos,Arroz,28,2.40,0,Estándar,451,3,3,0
+OP-0087,2026-02-02,Coclé,Hogar,Papel toalla,111,3.80,105,Estándar,112,1,1,1
+OP-0088,2026-02-03,Panamá,Hogar,Papel toalla,78,3.80,15,Estándar,13,1,1,0
+OP-0089,2026-02-03,Colón,Hogar,Bolsas para basura,68,2.90,0,Estándar,96,1,1,0
+OP-0090,2026-02-03,Coclé,Alimentos,Aceite vegetal,25,5.10,0,Estándar,128,1,1,0
+OP-0091,2026-02-04,Bocas del Toro,Limpieza,Jabón líquido,69,3.20,15,Urgente,604,3,7,1
+OP-0092,2026-02-04,Colón,Hogar,Bolsas para basura,71,2.90,10,Estándar,72,1,1,0
+OP-0093,2026-02-04,Veraguas,Limpieza,Detergente,47,4.75,0,Estándar,243,2,2,0
+OP-0094,2026-02-05,Panamá,Limpieza,Detergente,23,4.75,5,Estándar,48,1,1,0
+OP-0095,2026-02-05,Panamá Oeste,Hogar,Bolsas para basura,35,2.90,0,Estándar,36,1,1,0
+OP-0096,2026-02-05,Colón,Limpieza,Jabón líquido,120,3.20,10,Estándar,92,1,1,0
+OP-0097,2026-02-06,Chiriquí,Alimentos,Arroz,12,2.40,10,Urgente,425,2,6,1
+OP-0098,2026-02-06,Bocas del Toro,Alimentos,Aceite vegetal,38,5.10,5,Urgente,620,3,2,0
+OP-0099,2026-02-06,Los Santos,Hogar,Papel toalla,10,3.80,10,Urgente,326,1,5,1
+OP-0100,2026-02-07,Panamá,Limpieza,Detergente,18,4.75,10,Estándar,21,1,1,0
+OP-0101,2026-02-07,Veraguas,Limpieza,Detergente,27,4.75,10,Urgente,266,1,2,1
+OP-0102,2026-02-07,Panamá Oeste,Hogar,Bolsas para basura,25,2.90,15,Estándar,70,1,1,0
+OP-0103,2026-02-08,Panamá Oeste,Alimentos,Arroz,127,2.40,5,Estándar,50,1,1,0
+OP-0104,2026-02-08,Panamá,Alimentos,Aceite vegetal,74,5.10,,Estándar,20,1,1,0
+OP-0105,2026-02-08,Colón,Limpieza,Detergente,106,4.75,10,Estándar,66,1,1,0
+OP-0106,2026-02-09,Panamá Oeste,Hogar,Papel toalla,18,3.80,10,Urgente,71,1,1,0
+OP-0107,2026-02-09,Los Santos,Alimentos,Aceite vegetal,70,5.10,0,Estándar,300,2,4,1
+OP-0108,2026-02-09,Panamá,Limpieza,Detergente,116,4.75,0,Estándar,35,1,1,0
+OP-0109,2026-02-10,Coclé,Alimentos,Aceite vegetal,61,5.10,0,Urgente,147,1,1,0
+OP-0110,2026-02-10,Veraguas,Alimentos,Arroz,97,2.40,0,Urgente,267,1,3,1
+OP-0111,2026-02-10,Los Santos,Limpieza,Jabón líquido,62,3.20,15,Estándar,312,2,1,0
+OP-0112,2026-02-11,Veraguas,Limpieza,Detergente,52,4.75,15,Estándar,232,2,3,1
+OP-0113,2026-02-11,Colón,Alimentos,Arroz,13,2.40,0,Estándar,78,1,1,0
+OP-0114,2026-02-11,Chiriquí,Alimentos,Arroz,84,2.40,0,Estándar,444,3,6,1
+OP-0115,2026-02-12,Los Santos,Alimentos,Arroz,53,2.40,0,Estándar,295,2,2,0
+OP-0116,2026-02-12,Panamá,Alimentos,Arroz,121,2.40,0,Estándar,39,1,1,0
+OP-0117,2026-02-12,Panamá Oeste,Hogar,Papel toalla,89,3.80,15,Estándar,32,1,1,0
+OP-0118,2026-02-13,Panamá,Limpieza,Detergente,49,4.75,5,Urgente,23,1,1,0
+OP-0119,2026-02-13,Panamá,Limpieza,Detergente,73,4.75,0,Estándar,6,1,1,0
+OP-0120,2026-02-13,Colón,Alimentos,Aceite vegetal,130,5.10,15,Estándar,102,1,1,1
+OP-0121,2026-02-14,Panamá,Limpieza,Detergente,55,4.75,0,Estándar,6,1,1,0
+OP-0122,2026-02-14,Panamá,Alimentos,Arroz,25,2.40,0,Estándar,10,1,1,0
+OP-0123,2026-02-14,Colón,Limpieza,Jabón líquido,126,3.20,0,Estándar,63,1,4,1
+OP-0124,2026-02-15,Panamá,Limpieza,Jabón líquido,60,3.20,10,Urgente,24,1,1,0
+OP-0125,2026-02-15,Colón,Limpieza,Detergente,88,4.75,5,Estándar,101,1,4,1
+OP-0126,2026-02-15,Panamá,Alimentos,Arroz,97,2.40,15,Estándar,6,1,2,1
+OP-0127,2026-02-16,Panamá,Alimentos,Arroz,11,2.40,10,Estándar,11,1,1,0
+OP-0128,2026-02-16,Panamá,Alimentos,Arroz,117,2.40,10,Estándar,45,1,1,0
+OP-0129,2026-02-16,Colón,Hogar,Bolsas para basura,38,2.90,5,Urgente,92,1,1,0
+OP-0130,2026-02-17,Panamá,Hogar,Bolsas para basura,93,2.90,0,Estándar,6,1,1,0
+OP-0131,2026-02-17,Panamá,Limpieza,Detergente,21,4.75,5,Estándar,28,1,1,0
+OP-0132,2026-02-17,Coclé,Alimentos,Aceite vegetal,63,5.10,15,Estándar,138,1,1,0
+OP-0133,2026-02-18,Bocas del Toro,Limpieza,Jabón líquido,115,3.20,0,Urgente,604,3,5,1
+OP-0134,2026-02-18,Panamá,Limpieza,Detergente,58,4.75,0,Estándar,38,1,1,0
+OP-0135,2026-02-18,Colón,Alimentos,Aceite vegetal,27,5.10,0,Urgente,68,1,1,0
+OP-0136,2026-02-19,Chiriquí,Alimentos,Arroz,41,2.40,10,Urgente,451,2,2,0
+OP-0137,2026-02-19,Chiriquí,Limpieza,Jabón líquido,54,3.20,5,Urgente,444,2,6,1
+OP-0138,2026-02-19,Panamá Oeste,Alimentos,Aceite vegetal,84,5.10,0,Estándar,59,1,1,0
+OP-0138,2026-02-19,Panamá Oeste,Alimentos,Aceite vegetal,84,5.10,0,Estándar,59,1,1,0
+OP-0139,2026-02-20,Coclé,Hogar,Papel toalla,99,3.80,0,Estándar,121,1,1,1
+OP-0140,2026-02-20,Panamá,Limpieza,Detergente,113,4.75,15,Urgente,18,1,2,1
+OP-0141,2026-02-20,Veraguas,Limpieza,Jabón líquido,92,3.20,10,Estándar,252,2,1,0
+OP-0142,2026-02-21,Panamá,Alimentos,Aceite vegetal,53,5.10,0,Estándar,6,1,1,0
+OP-0143,2026-02-21,Panamá,Hogar,Bolsas para basura,119,2.90,15,Urgente,6,1,5,1
+OP-0144,2026-02-21,Chiriquí,Hogar,Bolsas para basura,28,2.90,10,Estándar,436,3,2,0
+OP-0145,2026-02-22,Veraguas,Hogar,Bolsas para basura,98,2.90,5,Estándar,273,2,2,0
+OP-0146,2026-02-22,Chiriquí,Hogar,Bolsas para basura,115,2.90,10,Estándar,421,3,2,0
+OP-0147,2026-02-22,Bocas del Toro,Alimentos,Arroz,26,2.40,5,Estándar,618,4,3,0
+OP-0148,2026-02-23,Los Santos,Hogar,Papel toalla,48,3.80,15,Estándar,313,2,2,0
+OP-0149,2026-02-23,Panamá Oeste,Alimentos,Arroz,91,2.40,10,Urgente,69,1,1,0
+OP-0150,2026-02-23,Panamá,Hogar,Papel toalla,125,3.80,0,Estándar,16,1,1,0
+OP-0151,2026-02-24,Panamá,Limpieza,Detergente,25,4.75,0,Estándar,34,1,1,0
+OP-0152,2026-02-24,Coclé,Limpieza,Jabón líquido,90,3.20,15,Estándar,144,1,1,0
+OP-0153,2026-02-24,Bocas del Toro,Hogar,Papel toalla,121,3.80,0,Urgente,599,3,3,0
+OP-0154,2026-02-25,Colón,Alimentos,Arroz,56,2.40,10,Estándar,93,1,1,0
+OP-0155,2026-02-25,Coclé,Alimentos,Arroz,98,2.40,5,Estándar,122,1,1,1
+OP-0156,2026-02-25,Bocas del Toro,Hogar,Bolsas para basura,68,2.90,0,Estándar,632,4,4,0
+OP-0157,2026-02-26,Panamá,Alimentos,Aceite vegetal,95,5.10,15,Estándar,9,1,1,0
+OP-0158,2026-02-26,Los Santos,Hogar,Bolsas para basura,68,2.90,0,Estándar,317,2,2,0
+OP-0159,2026-02-26,Veraguas,Hogar,Papel toalla,108,3.80,0,Estándar,271,2,1,0
+OP-0160,2026-02-27,Panamá Oeste,Limpieza,Detergente,1250,4.75,10,Estándar,54,1,5,1
+OP-0161,2026-02-27,Panamá Oeste,Limpieza,Detergente,48,4.75,15,Urgente,38,1,1,0
+OP-0162,2026-02-27,Panamá,Hogar,Bolsas para basura,62,2.90,5,Estándar,8,1,1,0
+OP-0163,2026-02-28,Panamá,Limpieza,Detergente,30,4.75,0,Estándar,42,1,1,0
+OP-0164,2026-02-28,Los Santos,Limpieza,Jabón líquido,65,3.20,0,Estándar,299,2,1,0
+OP-0165,2026-02-28,Chiriquí,Hogar,Bolsas para basura,117,2.90,15,Estándar,419,3,2,0
+OP-0166,2026-03-01,Veraguas,Alimentos,Aceite vegetal,48,5.10,15,Urgente,246,1,1,0
+OP-0167,2026-03-01,Chiriquí,Alimentos,Aceite vegetal,120,5.10,10,Estándar,463,3,2,0
+OP-0168,2026-03-01,Panamá,Limpieza,Detergente,71,4.75,10,Estándar,11,1,1,0
+OP-0169,2026-03-02,Panamá,Alimentos,Aceite vegetal,104,5.10,15,Estándar,21,1,1,0
+OP-0170,2026-03-02,Panamá,Alimentos,Arroz,93,2.40,5,Estándar,11,1,1,0
+OP-0171,2026-03-02,Colón,Hogar,Papel toalla,11,3.80,15,Urgente,58,1,1,0
+OP-0172,2026-03-03,Panamá Oeste,Hogar,Papel toalla,24,3.80,0,Urgente,44,1,1,0
+OP-0173,2026-03-03,Coclé,Limpieza,Detergente,125,4.75,10,Urgente,126,1,1,0
+OP-0174,2026-03-03,Chiriquí,Alimentos,Arroz,40,2.40,15,Estándar,438,3,4,1
+OP-0175,2026-03-04,Los Santos,Hogar,Papel toalla,111,3.80,0,Estándar,322,2,1,0
+OP-0176,2026-03-04,Colón,Hogar,Bolsas para basura,62,2.90,0,Estándar,101,1,1,0
+OP-0177,2026-03-04,Los Santos,Hogar,Papel toalla,19,3.80,0,Urgente,316,1,4,1
+OP-0178,2026-03-05,Chiriquí,Hogar,Papel toalla,43,3.80,10,Estándar,418,3,2,0
+OP-0179,2026-03-05,Coclé,Alimentos,Arroz,25,2.40,5,Estándar,135,1,1,0
+OP-0180,2026-03-05,Panamá,Hogar,Bolsas para basura,21,2.90,0,Estándar,48,1,1,0
+OP-0181,2026-03-06,Coclé,Limpieza,Detergente,44,4.75,0,Estándar,150,1,1,1
+OP-0182,2026-03-06,Panamá,Limpieza,Detergente,80,4.75,10,Estándar,,1,1,0
+OP-0183,2026-03-06,Panamá,Alimentos,Arroz,31,2.40,10,Estándar,22,1,1,0
+OP-0184,2026-03-07,Panamá,Hogar,Papel toalla,84,3.80,15,Estándar,12,1,1,0
+OP-0185,2026-03-07,Chiriquí,Alimentos,Aceite vegetal,40,5.10,0,Estándar,426,3,3,0
+OP-0186,2026-03-07,Panamá,Hogar,Bolsas para basura,68,2.90,0,Estándar,7,1,1,0
+OP-0187,2026-03-08,Chiriquí,Hogar,Papel toalla,67,3.80,10,Estándar,425,3,2,0
+OP-0188,2026-03-08,Panamá Oeste,Hogar,Papel toalla,20,3.80,15,Estándar,75,1,1,0
+OP-0189,2026-03-08,Los Santos,Hogar,Bolsas para basura,97,2.90,10,Estándar,325,2,1,0
+OP-0190,2026-03-09,Colón,Hogar,Bolsas para basura,28,2.90,5,Estándar,80,1,1,0
+OP-0191,2026-03-09,Los Santos,Alimentos,Aceite vegetal,105,5.10,5,Estándar,309,2,4,1
+OP-0192,2026-03-09,Panamá Oeste,Alimentos,Arroz,106,2.40,5,Estándar,55,1,1,0
+OP-0193,2026-03-10,Panamá,Alimentos,Arroz,57,2.40,10,Estándar,16,1,1,0
+OP-0194,2026-03-10,Bocas del Toro,Limpieza,Jabón líquido,13,3.20,0,Estándar,634,4,8,1
+OP-0195,2026-03-10,Panamá,Limpieza,Detergente,64,4.75,10,Estándar,24,1,1,0
+OP-0196,2026-03-11,Colón,Alimentos,Arroz,86,2.40,5,Estándar,82,1,1,0
+OP-0197,2026-03-11,Panamá Oeste,Limpieza,Detergente,21,4.75,0,Estándar,50,1,1,0
+OP-0198,2026-03-11,Veraguas,Hogar,Bolsas para basura,91,2.90,5,Urgente,233,1,1,0
+OP-0199,2026-03-12,Panamá Oeste,Limpieza,Detergente,49,4.75,5,Urgente,58,1,1,0
+OP-0200,2026-03-12,Panamá,Limpieza,Jabón líquido,114,3.20,5,Estándar,16,1,1,1
+OP-0201,2026-03-12,Panamá,Limpieza,Detergente,130,4.75,0,Estándar,6,1,1,0
+OP-0202,2026-03-13,Panamá Oeste,Hogar,Bolsas para basura,90,2.90,10,Urgente,50,1,5,1
+OP-0203,2026-03-13,Veraguas,Limpieza,Detergente,49,4.75,0,Estándar,246,2,6,1
+OP-0204,2026-03-13,Chiriquí,Limpieza,Detergente,93,4.75,0,Urgente,425,2,3,1
+OP-0205,2026-03-14,Los Santos,Alimentos,Arroz,122,2.40,15,Estándar,311,2,6,1
+OP-0206,2026-03-14,Panamá,Limpieza,Detergente,77,4.75,5,Estándar,21,1,1,0
+OP-0207,2026-03-14,Coclé,Hogar,Bolsas para basura,73,2.90,5,Estándar,122,1,1,0
+OP-0208,2026-03-15,Veraguas,Alimentos,Arroz,73,2.40,0,Urgente,240,1,2,1
+OP-0209,2026-03-15,Panamá,Hogar,Papel toalla,32,3.80,10,Estándar,41,1,1,0
+OP-0210,2026-03-15,Coclé,Hogar,Bolsas para basura,108,2.90,5,Estándar,116,1,1,0
+OP-0211,2026-03-16,Panamá Oeste,Hogar,Bolsas para basura,82,2.90,15,Estándar,73,1,1,0
+OP-0212,2026-03-16,Chiriquí,Alimentos,Arroz,13,2.40,0,Estándar,445,3,2,1
+OP-0213,2026-03-16,Los Santos,Limpieza,Detergente,42,4.75,0,Estándar,289,2,2,0
+OP-0214,2026-03-17,Panamá Oeste,Alimentos,Aceite vegetal,122,5.10,5,Estándar,62,1,1,0
+OP-0215,2026-03-17,Panamá Oeste,Limpieza,Jabón líquido,70,3.20,,Estándar,57,1,3,1
+OP-0216,2026-03-17,Colón,Limpieza,Detergente,42,4.75,5,Urgente,91,1,4,1
+OP-0217,2026-03-18,Panamá Oeste,Alimentos,Arroz,26,2.40,10,Estándar,72,1,1,0
+OP-0218,2026-03-18,Chiriquí,Alimentos,Arroz,128,2.40,10,Estándar,419,3,3,0
+OP-0219,2026-03-18,Los Santos,Hogar,Papel toalla,64,3.80,0,Estándar,317,2,2,0
+OP-0220,2026-03-19,Colón,Hogar,Papel toalla,92,3.80,10,Estándar,91,1,1,0
+OP-0221,2026-03-19,Coclé,Limpieza,Detergente,104,4.75,15,Estándar,119,1,1,0
+OP-0222,2026-03-19,Bocas del Toro,Hogar,Papel toalla,103,3.80,0,Estándar,630,4,4,0
+OP-0223,2026-03-20,Panamá Oeste,Limpieza,Detergente,78,4.75,5,Estándar,48,1,1,0
+OP-0224,2026-03-20,Coclé,Limpieza,Jabón líquido,101,3.20,15,Estándar,147,1,1,0
+OP-0225,2026-03-20,Panamá Oeste,Alimentos,Arroz,48,2.40,15,Urgente,34,1,1,0
+OP-0226,2026-03-21,Chiriquí,Limpieza,Detergente,64,4.75,15,Urgente,432,2,2,1
+OP-0227,2026-03-21,Veraguas,Alimentos,Arroz,18,2.40,0,Estándar,243,2,2,0
+OP-0228,2026-03-21,Veraguas,Alimentos,Arroz,123,2.40,5,Estándar,254,2,6,1
+OP-0229,2026-03-22,Veraguas,Alimentos,Aceite vegetal,83,5.10,0,Estándar,259,2,1,0
+OP-0230,2026-03-22,Panamá,Hogar,Bolsas para basura,59,2.90,15,Estándar,34,1,1,0
+OP-0231,2026-03-22,Colón,Alimentos,Aceite vegetal,28,5.10,0,Estándar,61,1,1,0
+OP-0232,2026-03-23,Panamá Oeste,Alimentos,Aceite vegetal,88,5.10,15,Estándar,51,1,1,0
+OP-0233,2026-03-23,Panamá Oeste,Alimentos,Aceite vegetal,65,5.10,5,Urgente,55,1,1,0
+OP-0234,2026-03-23,Panamá Oeste,Alimentos,Aceite vegetal,114,5.10,0,Urgente,76,1,5,1
+OP-0235,2026-03-24,Panamá,Hogar,Bolsas para basura,46,2.90,15,Estándar,21,1,1,0
+OP-0236,2026-03-24,Chiriquí,Hogar,Papel toalla,127,3.80,10,Estándar,433,3,6,1
+OP-0237,2026-03-24,panama oeste ,Alimentos,Aceite vegetal,37,5.10,10,Estándar,70,1,1,0
+OP-0238,2026-03-25,Panamá,Alimentos,Arroz,78,2.40,0,Estándar,8,1,1,0
+OP-0239,2026-03-25,Panamá,Limpieza,Jabón líquido,115,3.20,15,Urgente,26,1,5,1
+OP-0240,2026-03-25,Panamá Oeste,Hogar,Papel toalla,116,3.80,0,Urgente,41,1,1,1
+OP-0241,2026-03-26,Panamá Oeste,Limpieza,Jabón líquido,78,3.20,0,Estándar,47,1,1,0
+OP-0242,2026-03-26,Veraguas,Hogar,Papel toalla,108,3.80,0,Estándar,263,2,1,0
+OP-0243,2026-03-26,Panamá Oeste,Alimentos,Arroz,95,2.40,0,Estándar,44,1,1,0
+OP-0244,2026-03-27,Panamá,Alimentos,Aceite vegetal,103,5.10,0,Estándar,32,1,1,0
+OP-0245,2026-03-27,Los Santos,Hogar,Bolsas para basura,108,2.90,10,Estándar,317,2,5,1
+OP-0246,2026-03-27,Colón,Alimentos,Arroz,120,2.40,0,Estándar,97,1,1,0
+OP-0247,2026-03-28,Los Santos,Hogar,Papel toalla,113,3.80,0,Estándar,320,2,3,1
+OP-0248,2026-03-28,Colón,Limpieza,Detergente,38,4.75,5,Estándar,87,1,1,0
+OP-0249,2026-03-28,Bocas del Toro,Limpieza,Detergente,55,4.75,0,Estándar,625,4,8,1
+OP-0250,2026-03-29,Coclé,Hogar,Bolsas para basura,106,2.90,0,Estándar,155,1,2,1
+OP-0251,2026-03-29,Colón,Hogar,Bolsas para basura,106,2.90,0,Estándar,68,1,1,0
+OP-0252,2026-03-29,Panamá,Limpieza,Detergente,77,4.75,5,Estándar,43,1,1,0
+OP-0253,2026-03-30,Veraguas,Limpieza,Jabón líquido,26,3.20,0,Estándar,239,2,2,0
+OP-0254,2026-03-30,Panamá,Hogar,Bolsas para basura,81,2.90,0,Estándar,47,1,1,0
+OP-0255,2026-03-30,Colón,Limpieza,Detergente,56,4.75,0,Estándar,91,1,1,0
+OP-0256,2026-03-31,Panamá,Limpieza,Jabón líquido,43,3.20,5,Estándar,16,1,1,0
+OP-0257,2026-03-31,Panamá,Alimentos,Arroz,98,2.40,0,Estándar,26,1,1,1
+OP-0258,2026-03-31,Panamá,Alimentos,Arroz,100,2.40,10,Urgente,27,1,5,1
+OP-0259,2026-04-01,Chiriquí,Limpieza,Jabón líquido,23,3.20,0,Estándar,444,3,2,0
+OP-0260,2026-04-01,Colón,Limpieza,Jabón líquido,109,3.20,0,Estándar,70,1,1,1
+OP-0260,2026-04-01,Colón,Limpieza,Jabón líquido,109,3.20,0,Estándar,70,1,1,1
+OP-0261,2026-04-01,Los Santos,Alimentos,Aceite vegetal,65,5.10,15,Estándar,313,2,1,0
+OP-0262,2026-04-02,Chiriquí,Limpieza,Jabón líquido,94,3.20,0,Estándar,429,3,3,0
+OP-0263,2026-04-02,Coclé,Alimentos,Arroz,88,2.40,10,Estándar,135,1,1,0
+OP-0264,2026-04-02,Panamá Oeste,Limpieza,Detergente,128,4.75,0,Urgente,60,1,1,0
+OP-0265,2026-04-03,Colón,Hogar,Bolsas para basura,106,2.90,15,Urgente,74,1,5,1
+OP-0266,2026-04-03,Chiriquí,Hogar,Papel toalla,15,3.80,5,Urgente,456,2,3,1
+OP-0267,2026-04-03,Panamá,Alimentos,Aceite vegetal,39,5.10,0,Estándar,30,1,1,0
+OP-0268,2026-04-04,Panamá,Limpieza,Jabón líquido,84,3.20,0,Estándar,37,1,1,0
+OP-0269,2026-04-04,Panamá,Alimentos,Arroz,38,2.40,15,Estándar,31,1,1,0
+OP-0270,2026-04-04,Panamá,Alimentos,Arroz,86,2.40,10,Urgente,11,1,1,0
+OP-0271,2026-04-05,Los Santos,Limpieza,Detergente,111,4.75,10,Estándar,301,2,2,0
+OP-0272,2026-04-05,Panamá,Alimentos,Aceite vegetal,128,5.10,5,Estándar,6,1,1,0
+OP-0273,2026-04-05,Panamá,Limpieza,Jabón líquido,76,3.20,15,Estándar,24,1,1,0
+OP-0274,2026-04-06,Colón,Hogar,Papel toalla,30,3.80,10,Estándar,89,1,1,0
+OP-0275,2026-04-06,Panamá,Alimentos,Arroz,63,2.40,5,Estándar,43,1,1,0
+OP-0276,2026-04-06,Panamá,Hogar,Papel toalla,32,3.80,15,Estándar,43,1,1,0
+OP-0277,2026-04-07,Veraguas,Limpieza,Jabón líquido,76,3.20,15,Estándar,239,2,4,1
+OP-0278,2026-04-07,Panamá,Alimentos,Aceite vegetal,128,5.10,10,Estándar,18,1,1,0
+OP-0279,2026-04-07,Panamá,Hogar,Papel toalla,19,3.80,0,Estándar,24,1,1,0
+OP-0280,2026-04-08,Chiriquí,Hogar,Bolsas para basura,44,2.90,0,Urgente,435,2,5,1
+OP-0281,2026-04-08,Panamá Oeste,Hogar,Papel toalla,58,3.80,10,Urgente,33,1,5,1
+OP-0282,2026-04-08,Colón,Limpieza,Detergente,37,4.75,5,Estándar,95,1,1,0
+OP-0283,2026-04-09,Colón,Limpieza,Jabón líquido,70,3.20,0,Estándar,100,1,1,0
+OP-0284,2026-04-09,Coclé,Hogar,Bolsas para basura,58,2.90,10,Urgente,120,1,1,0
+OP-0285,2026-04-09,Chiriquí,Hogar,Papel toalla,66,3.80,15,Estándar,438,3,3,0
+OP-0286,2026-04-10,Coclé,Limpieza,Detergente,50,4.75,5,Estándar,154,1,1,0
+OP-0287,2026-04-10,Panamá,Alimentos,Arroz,115,2.40,15,Urgente,14,1,1,0
+OP-0288,2026-04-10,Panamá Oeste,Limpieza,Detergente,123,4.75,0,Estándar,43,1,1,0
+OP-0289,2026-04-11,Colón,Hogar,Papel toalla,13,3.80,10,Estándar,89,1,1,0
+OP-0290,2026-04-11,Panamá,Alimentos,Arroz,115,2.40,0,Estándar,38,1,1,0
+OP-0291,2026-04-11,Coclé,Hogar,Bolsas para basura,8,2.90,15,Estándar,113,1,1,0
+OP-0292,2026-04-12,Chiriquí,Hogar,Papel toalla,50,3.80,5,Estándar,432,3,2,0
+OP-0293,2026-04-12,Chiriquí,Limpieza,Detergente,130,4.75,10,Estándar,452,3,3,0
+OP-0294,2026-04-12,Veraguas,Alimentos,Arroz,98,2.40,15,Estándar,254,2,2,0
+OP-0295,2026-04-13,Panamá,Hogar,Papel toalla,32,3.80,0,Urgente,47,1,1,0
+OP-0296,2026-04-13,Colón,Limpieza,Detergente,20,4.75,15,Estándar,80,1,1,0
+OP-0297,2026-04-13,Los Santos,Hogar,Papel toalla,39,3.80,0,Estándar,304,2,1,0

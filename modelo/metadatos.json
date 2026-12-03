@@ -1,0 +1,136 @@
+{
+  "version_modelo": "1.0.0",
+  "modelo": "Regresión logística (C = 0.03, class_weight balanced) con día de la semana",
+  "umbral": 0.4,
+  "sha256": "0c5737cf1b361740b4a354a14a1f8c856ad0f38b0cf6442d0ef49d8bcaed9963",
+  "entrenado_con": {
+    "desde": "2026-01-05",
+    "hasta": "2026-03-29",
+    "despachos": 252,
+    "incidencias": 67
+  },
+  "prueba": {
+    "desde": "2026-03-30",
+    "hasta": "2026-04-13",
+    "despachos": 45,
+    "incidencias": 8,
+    "umbral_0.50": {
+      "umbral": 0.5,
+      "exactitud": 0.7556,
+      "precision": 0.4,
+      "recall": 0.75,
+      "f1": 0.5217,
+      "balanced_accuracy": 0.7534,
+      "auc_roc": 0.7973,
+      "VP": 6,
+      "FP": 9,
+      "FN": 2,
+      "VN": 28,
+      "costo_por_despacho": 11.33
+    },
+    "umbral_0.40": {
+      "umbral": 0.4,
+      "exactitud": 0.6,
+      "precision": 0.3077,
+      "recall": 1.0,
+      "f1": 0.4706,
+      "balanced_accuracy": 0.7568,
+      "auc_roc": 0.7973,
+      "VP": 8,
+      "FP": 18,
+      "FN": 0,
+      "VN": 19,
+      "costo_por_despacho": 10.4
+    }
+  },
+  "variables_entrada": [
+    "fecha_despacho",
+    "provincia",
+    "producto",
+    "unidades",
+    "descuento_pct",
+    "prioridad",
+    "distancia_km",
+    "dias_comprometidos"
+  ],
+  "variables_numericas": [
+    "unidades",
+    "distancia_km",
+    "descuento_pct",
+    "dias_comprometidos",
+    "km_por_dia",
+    "urgente_lejano"
+  ],
+  "variables_categoricas": [
+    "provincia",
+    "producto",
+    "prioridad",
+    "dia_semana"
+  ],
+  "dominio": {
+    "provincias": [
+      "Bocas del Toro",
+      "Chiriquí",
+      "Coclé",
+      "Colón",
+      "Los Santos",
+      "Panamá",
+      "Panamá Oeste",
+      "Veraguas"
+    ],
+    "productos": [
+      "Aceite vegetal",
+      "Arroz",
+      "Bolsas para basura",
+      "Detergente",
+      "Jabón líquido",
+      "Papel toalla"
+    ],
+    "prioridades": [
+      "Estándar",
+      "Urgente"
+    ],
+    "distancia_por_provincia": {
+      "Bocas del Toro": [
+        590.0,
+        634.0
+      ],
+      "Chiriquí": [
+        418.0,
+        463.0
+      ],
+      "Coclé": [
+        112.0,
+        157.0
+      ],
+      "Colón": [
+        58.0,
+        102.0
+      ],
+      "Los Santos": [
+        289.0,
+        326.0
+      ],
+      "Panamá": [
+        6.0,
+        48.0
+      ],
+      "Panamá Oeste": [
+        32.0,
+        76.0
+      ],
+      "Veraguas": [
+        228.0,
+        273.0
+      ]
+    }
+  },
+  "versiones": {
+    "python": "3.12.15",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.0"
+  },
+  "semilla": 42,
+  "fecha_entrenamiento": "2026-12-02T19:05:05"
+}

@@ -1,0 +1,9 @@
+﻿codigo,accion,registros_afectados
+L1,Renombrar precio_unitario_b/. a precio_unitario_bal,0
+L2,"Eliminar duplicados exactos ['OP-0032', 'OP-0138', 'OP-0260']",3
+L3,"Normalizar provincia (espacios, mayúsculas, tilde)",1
+L4,Convertir fecha_despacho a fecha y recortar espacios en texto,0
+L5,"Descuento 105 % (fuera de dominio) a nulo, con bandera",1
+L6,"Unidades 1 250 a nulo, con bandera",1
+L7,Marcar nulos de descuento y distancia; se imputan dentro del pipeline,6
+L8,dias_entrega se conserva solo para auditoría; excluida de predictores por fuga,297

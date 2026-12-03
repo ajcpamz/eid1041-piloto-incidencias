@@ -1,0 +1,39 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.15, pytest-9.0.2, pluggy-1.7.0 -- .\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: .
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 28 items
+
+tests/test_api.py::test_registro_valido PASSED                           [  3%]
+tests/test_api.py::test_campo_ausente[provincia] PASSED                  [  7%]
+tests/test_api.py::test_campo_ausente[unidades] PASSED                   [ 10%]
+tests/test_api.py::test_campo_ausente[prioridad] PASSED                  [ 14%]
+tests/test_api.py::test_campo_ausente[fecha_despacho] PASSED             [ 17%]
+tests/test_api.py::test_campo_ausente[dias_comprometidos] PASSED         [ 21%]
+tests/test_api.py::test_campo_ausente[distancia_km] PASSED               [ 25%]
+tests/test_api.py::test_nulo_permitido_se_imputa PASSED                  [ 28%]
+tests/test_api.py::test_provincia_desconocida_va_a_revision PASSED       [ 32%]
+tests/test_api.py::test_producto_desconocido_se_puntua_con_alerta PASSED [ 35%]
+tests/test_api.py::test_prioridad_fuera_de_lista_se_rechaza PASSED       [ 39%]
+tests/test_api.py::test_categorias_se_normalizan PASSED                  [ 42%]
+tests/test_api.py::test_tipo_incorrecto[unidades-noventa-int_parsing] PASSED [ 46%]
+tests/test_api.py::test_tipo_incorrecto[unidades-95.5-int_from_float] PASSED [ 50%]
+tests/test_api.py::test_tipo_incorrecto[distancia_km-lejos-float_parsing] PASSED [ 53%]
+tests/test_api.py::test_tipo_incorrecto[fecha_despacho-03/12/2026-date_from_datetime_parsing] PASSED [ 57%]
+tests/test_api.py::test_modelo_ausente_da_503 PASSED                     [ 60%]
+tests/test_api.py::test_modelo_alterado_da_503 PASSED                    [ 64%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[descuento_pct-105] PASSED [ 67%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[descuento_pct--5] PASSED [ 71%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[unidades-0] PASSED     [ 75%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[dias_comprometidos-7] PASSED [ 78%]
+tests/test_api.py::test_fuera_de_rango_se_rechaza[distancia_km--10] PASSED [ 82%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[unidades-1250-regla L6] PASSED [ 85%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[distancia_km-900-m\xe1ximo de negocio] PASSED [ 89%]
+tests/test_api.py::test_fuera_de_rango_de_negocio_da_alerta[distancia_km-40-no coincide con Chiriqu\xed] PASSED [ 92%]
+tests/test_api.py::test_columna_posterior_al_despacho_se_rechaza PASSED  [ 96%]
+tests/test_api.py::test_lote_reproduce_prueba_semana9 PASSED             [100%]
+
+============================= 28 passed in 5.15s ==============================

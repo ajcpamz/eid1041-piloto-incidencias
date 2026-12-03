@@ -1,0 +1,12 @@
+.venv
+.git
+.pytest_cache
+**/__pycache__
+registros
+evidencias
+notebooks
+tests
+datos
+scripts
+docker
+*.md

@@ -1,0 +1,4 @@
+Limpieza: 300 filas originales -> 297 limpias (igual al archivo de la semana 9)
+Mejores parámetros: {'modelo__C': 0.03, 'preparar__usar_dia': True} | BA en CV: 0.6752
+Prueba con umbral 0.4: VP 8, FP 18, FN 0, VN 19, costo B/. 10.4 por despacho
+Guardado modelo\modelo_incidencias.bin (4.4 KB), sha256 0c5737cf1b361740...
